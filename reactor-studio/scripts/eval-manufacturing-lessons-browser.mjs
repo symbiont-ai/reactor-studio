@@ -21,11 +21,14 @@ const browser = await chromium.launch({
   headless: true,
   ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE} : {})
 });
-const server = startWaterServer({port:0, filename:":memory:", classCode:"lesson-students", logStartup:false});
-await once(server, "listening");
-const base = "http://127.0.0.1:" + server.address().port;
+// A supplied site runs only the anonymous student journey. Account creation
+// and notebook migration fixtures run exclusively on our disposable server.
+const guestSite = process.env.REACTOR_GUEST_SITE;
+const server = guestSite ? null : startWaterServer({port:0, filename:":memory:", classCode:"lesson-students", logStartup:false});
+if (server) await once(server, "listening");
+const base = guestSite ? new URL(guestSite).origin : "http://127.0.0.1:" + server.address().port;
 const page = await browser.newPage({viewport:{width:360,height:800}, reducedMotion:"reduce"});
-page.setDefaultTimeout(6500);
+page.setDefaultTimeout(guestSite ? 20000 : 6500);
 const errors = [];
 page.on("pageerror", error => errors.push(error.message));
 page.on("response", res => { if (res.url().startsWith(base) && res.status() >= 400) errors.push(res.status() + " " + res.url()); });
@@ -33,7 +36,7 @@ const byId = id => page.locator("#" + id);
 const url = (device, lesson) => base + "/reactors/" + device + "/lessons" +
   (lesson ? "/" + encodeURIComponent(lesson) : "");
 const plans = {
-  distek:"How will the protein collected change if I harvest at 50% or 75% of the run? I predict more collected units at the later stop.",
+  distek:"How does the amount of protein in the receiver change if I harvest at 50% or 75% of the run?",
   cytiva:"Will the 50% and 75% stops both reach 50 U in the pool? I predict only the later stop will reach the target."
 };
 
@@ -203,7 +206,29 @@ async function completeMiddleLessons(device, ids) {
   }
 }
 
-async function checkCapstone(device, id, {predicted = "late", expectedCompleted = 6} = {}) {
+async function recordTransfer(device, stop) {
+  await byId("demo-restart").click();
+  await seek(stop);
+  if (device === "distek") {
+    await byId("demo-sample").click();
+    await byId("lesson-capture").click();
+  }
+  await byId("demo-harvest").click();
+  if (device === "cytiva") await byId("demo-sample").click();
+  await byId("lesson-capture").click();
+  return parseFloat(await byId("demo-collected").innerText());
+}
+
+async function expectClaimRejected(initial, reason) {
+  await byId("lesson-check").click();
+  assert.equal(await byId("lesson-progress").innerText(), initial, reason);
+  assert.equal(await byId("lesson-extension").isVisible(), false, reason);
+  assert.equal(await byId("claim-explanation").isVisible(), false, reason);
+  assert.ok((await byId("lesson-feedback").innerText()).trim(), "Missing retry feedback: " + reason);
+  assert.doesNotMatch(await byId("coach-message").innerText(), /your explanation fits/i, reason);
+}
+
+async function checkCapstone(device, id, {predicted = device === "distek" ? "more" : "late", expectedCompleted = 6} = {}) {
   await page.goto(url(device, id));
   await byId("lesson-plan").waitFor({state:"visible"});
   const initial = await byId("lesson-progress").innerText();
@@ -214,157 +239,151 @@ async function checkCapstone(device, id, {predicted = "late", expectedCompleted 
   const planText = cytiva && predicted === "both" ? "I predict both the 50% and 75% stops will reach my target of 50 U." : plans[device];
   await byId("lesson-plan").fill(planText);
   await byId("lesson-plan").press("Tab");
-  if (cytiva) {
-    await byId("claim-target").fill("50");
-    await seek(50);
-    await byId("demo-harvest").click();
-    await byId("demo-sample").click();
+  assert.equal(await byId("claim-target").isVisible(), cytiva);
+  assert.equal(await byId("claim-stop").isVisible(), cytiva);
+  assert.equal(await byId("lesson-note").isVisible(), cytiva, "Distek conclusions must use the graded claim fields");
+  if (cytiva) await byId("claim-target").fill("50");
+  await seek(50);
+  await byId("demo-harvest").click();
+  await byId("demo-sample").click();
+  if (await byId("lesson-capture").isEnabled()) await byId("lesson-capture").click();
+  assert.equal(await byId("lesson-evidence").innerText(), before, "The student has not predicted the outcome");
+  await byId("claim-predicted").selectOption(predicted);
+  if (Number(await byId("demo-progress").inputValue()) === 50) {
     if (await byId("lesson-capture").isEnabled()) await byId("lesson-capture").click();
-    assert.equal(await byId("lesson-evidence").innerText(), before, "A target without a prediction cannot start capturing evidence");
-    await byId("claim-predicted").selectOption(predicted);
-    if (Number(await byId("demo-progress").inputValue()) === 50) {
-      if (await byId("lesson-capture").isEnabled()) await byId("lesson-capture").click();
-      assert.equal(await byId("lesson-evidence").innerText(), before, "A closed run observed before the prediction cannot be submitted afterwards");
-    }
+    assert.equal(await byId("lesson-evidence").innerText(), before, "A run observed before the prediction cannot be claimed afterwards");
   }
   await page.reload();
   await byId("lesson-plan").waitFor({state:"visible"});
-  assert.equal(await byId("lesson-plan").inputValue(), planText, "Plan must survive reload");
-  if (cytiva) {
-    assert.equal(await byId("claim-target").inputValue(), "50");
-    assert.equal(await byId("claim-predicted").inputValue(), predicted);
-  }
-  const observed = [];
+  assert.equal(await byId("lesson-plan").inputValue(), planText);
+  assert.equal(await byId("claim-predicted").inputValue(), predicted);
+  if (cytiva) assert.equal(await byId("claim-target").inputValue(), "50");
+
   await byId("lesson-workbench").click();
-  for (const stop of [50,75]) {
-    await byId("demo-restart").click();
-    await seek(stop);
-    if (device === "distek") {
-      await byId("demo-sample").click();
-      await byId("lesson-capture").click();
-    }
-    await byId("demo-harvest").click();
-    if (device === "cytiva") await byId("demo-sample").click();
-    await byId("lesson-capture").click();
-    observed.push(parseFloat(await byId("demo-collected").innerText()));
-    if (stop === 50) {
-      if (cytiva) {
-        assert.equal(await byId("claim-target").isEditable(), false);
-        assert.equal(await byId("claim-predicted").isEditable(), false);
-      }
-      await byId("lesson-answer").fill("0");
-      await byId("lesson-note").fill("One run alone does not yet let me compare my two stop points.");
-      await byId("lesson-check").click();
-      assert.equal(await byId("lesson-progress").innerText(), initial, "One trial cannot complete a paired investigation");
-    }
-  }
-  assert.ok(observed[1] > observed[0]);
-  await byId("lesson-answer").fill((observed[1] - observed[0]).toFixed(1));
+  const earlyU = await recordTransfer(device, 50);
+  assert.equal(await byId("lesson-plan").isEditable(), false);
+  assert.equal(await byId("claim-predicted").isEditable(), false);
+  if (cytiva) assert.equal(await byId("claim-target").isEditable(), false);
+  await byId("lesson-answer").fill("0");
+  await expectClaimRejected(initial, "One run cannot complete a comparison");
+  const lateU = await recordTransfer(device, 75);
+  assert.ok(lateU > earlyU);
+  await byId("lesson-answer").fill((lateU - earlyU).toFixed(1));
   if (cytiva) {
-    assert.ok(observed[0] < 50 && observed[1] >= 50, "These two runs should fall on opposite sides of the target");
-    const reject = async reason => {
-      await byId("lesson-check").click();
-      assert.equal(await byId("lesson-progress").innerText(), initial, reason);
-      assert.equal(await byId("lesson-extension").isVisible(), false, reason);
-      assert.ok((await byId("lesson-feedback").innerText()).trim(), "Missing actionable retry feedback: " + reason);
-    };
+    assert.ok(earlyU < 50 && lateU >= 50, "The two stops straddle the target");
     await byId("lesson-note").fill("I guessed.");
-    await reject("A correct difference and an unsupported note received credit");
-    await byId("lesson-note").fill("");
-    const verdict = predicted === "late" ? "supports" : "contradicts";
-    await byId("claim-observed").selectOption("late");
-    await byId("claim-verdict").selectOption(verdict);
-    await byId("claim-earlyU").fill(String(observed[0]));
-    await byId("claim-lateU").fill(String(observed[1]));
-    await reject("A stop was never chosen");
-    await byId("claim-stop").selectOption("early");
-    await reject("The chosen stop missed the target and the other stop met it");
-    await byId("claim-stop").selectOption("late");
-    await byId("claim-earlyU").fill(String(observed[1]));
-    await byId("claim-lateU").fill(String(observed[0]));
-    await reject("Swapped receiver inventories received credit");
-    await byId("claim-earlyU").fill(String(observed[0]));
-    await byId("claim-lateU").fill(String(observed[1]));
-    await byId("claim-observed").selectOption("both");
-    await reject("The reported outcome disagreed with the two recorded amounts");
-    await byId("claim-observed").selectOption("late");
-    await byId("claim-verdict").selectOption(verdict === "supports" ? "contradicts" : "supports");
-    await reject("A verdict inconsistent with the original prediction received credit");
-    await byId("claim-verdict").selectOption(verdict);
-  } else {
-    await byId("lesson-note").fill("The 50% run collected " + observed[0] + " U and the 75% run collected " +
-      observed[1] + " U. My prediction held. I kept the simulated reactor and product measurements the same and varied the stop point.");
   }
+  await expectClaimRejected(initial, "A correct difference alone earned credit");
+  if (cytiva) await byId("lesson-note").fill("");
+
+  const outcome = cytiva ? "late" : "more";
+  const verdict = predicted === outcome ? "supports" : "contradicts";
+  await byId("claim-observed").selectOption(outcome);
+  await byId("claim-verdict").selectOption(verdict);
+  await byId("claim-earlyU").fill(String(earlyU));
+  await expectClaimRejected(initial, "A citation from only one run earned credit");
+  await byId("claim-lateU").fill(String(lateU));
+  if (cytiva) {
+    await expectClaimRejected(initial, "A stop was never chosen");
+    await byId("claim-stop").selectOption("early");
+    await expectClaimRejected(initial, "The chosen stop missed the target and the other stop met it");
+    await byId("claim-stop").selectOption("late");
+  }
+  await byId("claim-earlyU").fill(String(lateU));
+  await byId("claim-lateU").fill(String(earlyU));
+  await expectClaimRejected(initial, "Swapped receiver inventories earned credit");
+  await byId("claim-earlyU").fill(String(earlyU));
+  await byId("claim-lateU").fill(String(lateU));
+  const wrongOutcome = cytiva ? "both" : "less";
+  await byId("claim-observed").selectOption(wrongOutcome);
+  await byId("claim-verdict").selectOption(predicted === wrongOutcome ? "supports" : "contradicts");
+  await expectClaimRejected(initial, "A conclusion that reverses the measurements earned credit");
+  await byId("claim-observed").selectOption(outcome);
+  await byId("claim-verdict").selectOption(verdict === "supports" ? "contradicts" : "supports");
+  await expectClaimRejected(initial, "A verdict inconsistent with the original prediction earned credit");
+  const rejectedFeedback = await byId("lesson-feedback").innerText();
+  await byId("claim-verdict").selectOption(verdict);
   await byId("lesson-check").click();
   const completed = await byId("lesson-progress").innerText();
-  assert.notEqual(completed, initial, await byId("lesson-feedback").innerText());
-  assert.ok(completed.includes(expectedCompleted + " of 6 lessons completed"), completed);
-  if (!cytiva) {
-    assert.equal(await byId("lesson-extension").isVisible(), false, "The follow-up investigation waits for an explanation");
-    const captures = byId("lesson-evidence").locator("tbody tr");
-    await byId("coach-evidence").selectOption(String(await captures.count() - 1));
-    await byId("coach-meaning").selectOption("more");
-    await byId("coach-explain-submit").click();
-  }
+  assert.ok(completed.startsWith(expectedCompleted + " of 6 lessons completed"), await byId("lesson-feedback").innerText());
   assert.equal(await byId("lesson-extension").isVisible(), true);
   await page.reload();
   await byId("lesson-plan").waitFor({state:"visible"});
-  assert.equal(await byId("lesson-progress").innerText(), completed, "Capstone completion should survive reload");
-  if (cytiva) {
-    assert.equal(await byId("claim-stop").inputValue(), "late");
-    assert.equal(await byId("claim-earlyU").inputValue(), String(observed[0]));
-    assert.equal(await byId("claim-lateU").inputValue(), String(observed[1]));
-    assert.equal(await byId("claim-predicted").inputValue(), predicted);
-    assert.equal(await byId("claim-observed").inputValue(), "late");
-    assert.equal(await byId("claim-verdict").inputValue(), predicted === "late" ? "supports" : "contradicts");
-    assert.equal(await byId("lesson-extension").isVisible(), true);
-    const explanation = await byId("claim-explanation").innerText();
-    for (const amount of observed) assert.ok(explanation.includes(String(amount)), explanation);
-    console.log("PASS Cytiva decision using actual captures", {earlyU:observed[0], lateU:observed[1], targetU:50, predicted,
-      explanation:await byId("claim-verdict").inputValue()});
-  }
-  await checkLayout();
-  return completed;
-}
+  assert.equal(await byId("lesson-progress").innerText(), completed, "Credit must survive reload");
+  assert.equal(await byId("claim-earlyU").inputValue(), String(earlyU));
+  assert.equal(await byId("claim-lateU").inputValue(), String(lateU));
+  assert.equal(await byId("claim-predicted").inputValue(), predicted);
+  assert.equal(await byId("claim-observed").inputValue(), outcome);
+  assert.equal(await byId("claim-verdict").inputValue(), verdict);
+  if (cytiva) assert.equal(await byId("claim-stop").inputValue(), "late");
+  assert.equal(await byId("lesson-extension").isVisible(), true);
+  const explanation = await byId("claim-explanation").innerText();
+  for (const value of [earlyU, lateU, "50%", "75%"]) assert.ok(explanation.includes(String(value)), explanation);
+  console.log("PASS capstone", {device, earlyU, lateU, predicted, outcome, verdict, rejectedAt:initial, rejectedFeedback, completed});
 
-async function checkLegacyCapstone(lessonId) {
-  // Recreate the old notebook from genuine captured observations in this suite's isolated account.
-  const oldEvidence = await page.evaluate(id => {
-    const key = Object.keys(localStorage).find(name => name.startsWith("reactor-lessons/v1/") &&
-      !name.startsWith("reactor-lessons/v1/guest/") && name.endsWith("/cytiva/" + id));
-    const {answer, plan, evidence} = JSON.parse(localStorage.getItem(key));
-    localStorage.setItem(key, JSON.stringify({answer, note:"I guessed.", plan, evidence, completed:true}));
-    return evidence.map(row => row.collectedU.toFixed(1));
-  }, lessonId);
+  // A previously valid conclusion becomes invalid as soon as a supporting field changes.
+  await byId("claim-observed").selectOption(cytiva ? "both" : "less");
+  assert.equal(await byId("lesson-progress").innerText(), initial);
+  assert.equal(await byId("lesson-extension").isVisible(), false);
   await page.reload();
   await byId("lesson-plan").waitFor({state:"visible"});
-  assert.match(await byId("lesson-progress").innerText(), /0 of 6 lessons completed/);
+  assert.equal(await byId("lesson-progress").innerText(), initial);
+  await byId("claim-observed").selectOption(outcome);
+  await byId("lesson-check").click();
+  assert.equal(await byId("lesson-progress").innerText(), completed);
+  await checkLayout();
+}
+
+// Use genuine captures, then reproduce the previous schema in a disposable local browser.
+async function checkLegacyCapstone(device, lessonId) {
+  const cytiva = device === "cytiva";
+  const oldNote = cytiva ? "I guessed." : "The earlier transfer collected more than the later one. This contradicts my prediction.";
+  const oldEvidence = await page.evaluate(({device, lessonId, oldNote}) => {
+    const key = Object.keys(localStorage).find(name => name.startsWith("reactor-lessons/v1/") &&
+      !name.startsWith("reactor-lessons/v1/guest/") && name.endsWith("/" + device + "/" + lessonId));
+    const {answer, plan, evidence} = JSON.parse(localStorage.getItem(key));
+    const later = evidence.filter(row => row.harvested).at(-1);
+    const previousProof = {row:JSON.stringify([later.runId, later.progress, true]), choice:"more"};
+    const coaching = {proof:previousProof, depth:0, at:Date.now(), paused:true};
+    localStorage.setItem(key, JSON.stringify({answer, note:oldNote, plan, evidence, completed:true, coaching}));
+    return evidence.filter(row => row.harvested).map(row => row.collectedU.toFixed(1));
+  }, {device, lessonId, oldNote});
+  await page.reload();
+  await byId("lesson-plan").waitFor({state:"visible"});
+  const initial = await byId("lesson-progress").innerText();
+  assert.match(initial, /^0 of 6/, "Old credit was retained despite an unverified prediction and conclusion");
   assert.equal(await byId("lesson-extension").isVisible(), false);
-  assert.equal(await byId("lesson-note").inputValue(), "I guessed.");
-  assert.ok((await byId("lesson-plan").inputValue()).includes("50 U"));
+  assert.equal(await byId("claim-explanation").isVisible(), false);
+  assert.ok((await byId("lesson-plan").inputValue()).trim());
+  if (cytiva) {
+    assert.equal(await byId("lesson-note").inputValue(), oldNote);
+    await byId("claim-target").fill("50");
+  } else {
+    assert.equal(await byId("lesson-note").isVisible(), false);
+    assert.equal(await byId("lesson-prior-note").isVisible(), true);
+    await byId("lesson-prior-note").locator("summary").click();
+    assert.equal(await byId("lesson-prior-note-text").innerText(), oldNote);
+  }
   const rows = byId("lesson-evidence").locator("tbody tr");
-  assert.equal(await rows.count(), 2);
+  const priorCount = cytiva ? 2 : 4;
+  assert.equal(await rows.count(), priorCount);
   for (const text of await rows.allTextContents()) assert.match(text, /prior plan/i);
-  await byId("claim-target").fill("50");
-  await byId("claim-predicted").selectOption("late");
+  const actual = cytiva ? "late" : "more";
+  await byId("claim-predicted").selectOption(actual);
   await byId("claim-earlyU").fill(oldEvidence[0]);
   await byId("claim-lateU").fill(oldEvidence[1]);
-  await byId("claim-stop").selectOption("late");
-  await byId("claim-observed").selectOption("late");
+  if (cytiva) await byId("claim-stop").selectOption("late");
+  await byId("claim-observed").selectOption(actual);
   await byId("claim-verdict").selectOption("supports");
+  await expectClaimRejected(initial, "The old observations cannot validate a new prediction");
+  await recordTransfer(device, 50);
+  await expectClaimRejected(initial, "One new stop and one archived stop cannot validate a fresh prediction");
+  await recordTransfer(device, 75);
   await byId("lesson-check").click();
-  assert.equal(await byId("lesson-extension").isVisible(), false, "Prior evidence cannot retroactively validate a new prediction");
-  assert.match(await byId("lesson-progress").innerText(), /0 of 6 lessons completed/);
-  for (const stop of [50,75]) {
-    await byId("demo-restart").click();
-    await capture(stop, {sample:true, close:true});
-    await byId("lesson-check").click();
-    assert.equal(await byId("lesson-extension").isVisible(), stop === 75,
-      "Only two fresh, sampled runs may validate the new plan");
-  }
-  assert.match(await byId("lesson-progress").innerText(), /1 of 6 lessons completed/);
-  assert.equal(await rows.count(), 4, "The new comparison should coexist with the original two captures");
-  console.log("PASS legacy capstone retained both original captures, plan and note; two fresh trials earned credit");
+  assert.equal(await byId("lesson-extension").isVisible(), true);
+  assert.match(await byId("lesson-progress").innerText(), /^1 of 6/);
+  assert.equal(await rows.count(), 2 * priorCount);
+  console.log("PASS", device, "archived observations and original note preserved; only two fresh trials earned credit");
 }
 
 async function checkOldBookmarks() {
@@ -391,9 +410,34 @@ async function checkOldBookmarks() {
   console.log("PASS old demo and course bookmarks redirect; the bookmarked lesson, workbench anchor and refresh use the new address");
 }
 
+async function checkLocalAccounts(paths) {
+  const accountResponse = await page.request.post(base + "/api/water/enroll", {
+    headers:{origin:base}, data:{username:"lesson-student",password:"test-only-password",role:"student",classCode:"lesson-students"}
+  });
+  assert.equal(accountResponse.status(), 200, await accountResponse.text());
+  await page.goto(url("cytiva", paths.cytiva[5]));
+  await byId("lesson-plan").waitFor({state:"visible"});
+  assert.equal(await byId("lesson-plan").inputValue(), "");
+  assert.match(await byId("lesson-progress").innerText(), /0 of 6 lessons completed/);
+  await checkCapstone("cytiva", paths.cytiva[5], {predicted:"both",expectedCompleted:1});
+  await checkLegacyCapstone("cytiva", paths.cytiva[5]);
+  await checkCapstone("distek", paths.distek[5], {predicted:"less",expectedCompleted:1});
+  await checkLegacyCapstone("distek", paths.distek[5]);
+  const logout = await page.request.post(base + "/api/water/logout", {headers:{origin:base},data:{}});
+  assert.equal(logout.status(), 200);
+  for (const device of ["distek", "cytiva"]) {
+    await page.goto(url(device, paths[device][5]));
+    await byId("lesson-plan").waitFor({state:"visible"});
+    assert.equal(await byId("lesson-plan").inputValue(), plans[device], "Original guest plan survived account switch");
+    assert.match(await byId("lesson-progress").innerText(), /6 of 6 lessons completed/);
+  }
+}
+
 try {
-  await checkAdaptiveLessonCoach(browser, base);
-  await checkIntroLessonSupport(browser, base);
+  if (server) {
+    await checkAdaptiveLessonCoach(browser, base);
+    await checkIntroLessonSupport(browser, base);
+  }
   await checkOldBookmarks();
   const paths = {};
   for (const device of ["distek","cytiva"]) {
@@ -401,7 +445,18 @@ try {
     await checkFirstLesson(device, paths[device][0]);
     await completeMiddleLessons(device, paths[device]);
     await checkCapstone(device, paths[device][5]);
-    if (device === "distek") await page.setViewportSize({width:1440,height:900});
+    if (device === "distek") {
+      await page.setViewportSize({width:1440,height:900});
+      if (guestSite) {
+        const remove = byId("lesson-evidence").getByRole("button", {name:/remove observation/i});
+        while (await remove.count()) await remove.last().click();
+        assert.match(await byId("lesson-progress").innerText(), /^5 of 6/);
+        assert.equal(await byId("lesson-extension").isVisible(), false);
+        for (const field of ["lesson-plan","lesson-answer","claim-earlyU","claim-lateU"]) await byId(field).fill("");
+        for (const field of ["claim-predicted","claim-observed","claim-verdict"]) await byId(field).selectOption("");
+        await checkCapstone(device, paths[device][5], {predicted:"less"});
+      }
+    }
     console.log("PASS", device, "all six lessons completed with learner controls, saved drafts, measured samples and paired-run capstone");
   }
   for (const device of ["distek","cytiva"]) {
@@ -412,25 +467,10 @@ try {
     assert.equal(page.url(), base + "/reactors/" + device);
     await byId("lesson-path-link").waitFor({state:"visible"});
   }
-  const accountResponse = await page.request.post(base + "/api/water/enroll", {
-    headers:{origin:base}, data:{username:"lesson-student",password:"test-only-password",role:"student",classCode:"lesson-students"}
-  });
-  assert.equal(accountResponse.status(), 200, await accountResponse.text());
-  await page.goto(url("cytiva", paths.cytiva[5]));
-  await byId("lesson-plan").waitFor({state:"visible"});
-  assert.equal(await byId("lesson-plan").inputValue(), "");
-  assert.match(await byId("lesson-progress").innerText(), /0 of 6 lessons completed/);
-  await checkCapstone("cytiva", paths.cytiva[5], {predicted:"both",expectedCompleted:1});
-  await checkLegacyCapstone(paths.cytiva[5]);
-  const logout = await page.request.post(base + "/api/water/logout", {headers:{origin:base},data:{}});
-  assert.equal(logout.status(), 200);
-  await page.reload();
-  await byId("lesson-plan").waitFor({state:"visible"});
-  assert.equal(await byId("lesson-plan").inputValue(), plans.cytiva, "Original guest plan survived account switch");
-  assert.match(await byId("lesson-progress").innerText(), /6 of 6 lessons completed/);
+  if (server) await checkLocalAccounts(paths);
   assert.deepEqual(errors, [], "No missing assets or browser exceptions");
-  console.log("PASS device- and account-isolated investigations, demo navigation, mobile/desktop layout and direct links");
+  console.log("PASS lesson navigation, card layout, direct links and saved investigations at", base);
 } finally {
   await browser.close();
-  await new Promise(resolve => server.close(resolve));
+  if (server) await new Promise(resolve => server.close(resolve));
 }

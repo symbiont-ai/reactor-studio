@@ -47,7 +47,9 @@ Each device has six lessons, with two each for novice, intermediate and advanced
 
 During each lesson, an unsuccessful check brings up a question about the workbench evidence. A different unsuccessful attempt or **Ask for another hint** offers more specific help. **Let me try** pauses coaching on that lesson. When the student explains a result with qualifying observations, the guide steps back and lets them choose a next question. For a calculation, students can earn lesson credit and then explain the number by citing their saved observation and interpreting it. Open-ended extensions appear once the explanation is supported. The next lesson on that device starts with the most recent guidance the student’s work supports.
 
-For the final investigation, record your own testable question and prediction first. Compare two runs with different stopping points, explain the results using your captured measurements and judge your prediction against the evidence. The browser saves your lesson work separately for each reactor. Signed-in classroom accounts and guest work have separate local progress. Return with the same browser profile and account to resume.
+For the Distek final investigation, record your question and predict whether the later transfer will collect more, fewer or the same number of protein units. Sample each batch and capture the receiver after each transfer. Cite the two displayed amounts, calculate their difference and decide whether they support your original prediction. A prediction the evidence overturns can earn full credit. Students returning to an older Distek capstone can review their saved work and earn credit under the revised rubric with two fresh runs.
+
+For the Cytiva final investigation, set a collection target and predict which stops will reach it. Use the readings from two runs to choose a stop and judge your prediction. The browser saves lesson work separately for each reactor. Signed-in classroom accounts and guest work have separate local progress. Return with the same browser profile and account to resume.
 
 ## Try the camera investigation
 

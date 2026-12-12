@@ -5,6 +5,7 @@ const el = id => document.getElementById(id);
 const levels = ["Novice", "Intermediate", "Advanced"];
 const claimFields = ["target", "predicted", "earlyU", "lateU", "stop", "observed", "verdict"];
 const targetOutcomes = {early:"Only the earlier stop", late:"Only the later stop", both:"Both stops", neither:"Neither stop"};
+const harvestOutcomes = {more:"More", less:"Less", same:"The same amount"};
 
 function emptyDraft() {
   return {answer:"", note:"", plan:"", evidence:[], completed:false};
@@ -22,9 +23,9 @@ function validObservation(row) {
 function restoreDraft(saved, lesson) {
   const draft = emptyDraft();
   draft.coaching = restoreCoaching(saved?.coaching);
-  if (lesson.stopComparison) for (const key of claimFields) draft[key] = "";
+  if (lesson.capstone) for (const key of claimFields) draft[key] = "";
   if (!saved || typeof saved !== "object") return draft;
-  const strings = lesson.stopComparison ? ["answer", "note", "plan", ...claimFields] : ["answer", "note", "plan"];
+  const strings = lesson.capstone ? ["answer", "note", "plan", ...claimFields] : ["answer", "note", "plan"];
   for (const key of strings) {
     if (typeof saved[key] === "string") draft[key] = saved[key];
   }
@@ -119,11 +120,14 @@ function setupFirstLessonGuide(device, checkIn, setIndependent) {
 export function openDeviceLessons({device, deviceName, lessons, lessonId, startedRun, capture, checkIn, storage}) {
   const picker = el("lesson-select");
   const drafts = new Map(lessons.map(item => {
-    const draft = restoreDraft(storage.read(item.id), item);
+    const saved = storage.read(item.id);
+    const draft = restoreDraft(saved, item);
+    const legacyHarvest = item.harvestComparison && saved && typeof saved.predicted !== "string";
     // Keep older trials in the notebook. A new prediction cannot precede those results.
-    if (item.stopComparison && item.planIssue(draft) && draft.evidence.some(row => !row.priorPlan)) {
+    if (legacyHarvest || (item.capstone && item.planIssue(draft) && draft.evidence.some(row => !row.priorPlan))) {
       draft.evidence.forEach(row => { row.priorPlan = true; });
       draft.completed = false;
+      draft.coaching = restoreCoaching(null);
       storage.write(item.id, draft);
     }
     if (draft.completed && (item.check(draft) !== null || (item.capstone && !draft.plan.trim()))) draft.completed = false;
@@ -146,10 +150,20 @@ export function openDeviceLessons({device, deviceName, lessons, lessonId, starte
   });
   checkIn.subscribe(() => { if (lesson?.id === checkIn.firstLessonId) guidance.refreshIntro(); });
 
+  const harvestComparison = lessons.some(item => item.harvestComparison);
+  const outcomes = harvestComparison ? harvestOutcomes : targetOutcomes;
+  if (harvestComparison) {
+    el("lesson-plan").labels[0].textContent = "What question will you test?";
+    el("claim-predicted").labels[0].textContent = "Compared with the earlier harvest, how much protein do you predict the later receiver will collect?";
+    el("claim-observed").labels[0].textContent = "Compared with the earlier harvest, how much protein did the later receiver collect?";
+    el("claim-instructions").textContent = "Cite the Collected readings from your earliest and latest qualifying transfers. Enter each receiver amount in U to one decimal place.";
+    el("claim-target-field").hidden = true;
+    el("claim-stop-field").hidden = true;
+  }
   for (const key of ["predicted", "observed"]) {
     const select = el("claim-" + key);
     select.append(new Option(key === "predicted" ? "Choose a prediction" : "Choose an outcome", ""));
-    for (const [value, label] of Object.entries(targetOutcomes)) select.append(new Option(label, value));
+    for (const [value, label] of Object.entries(outcomes)) select.append(new Option(label, value));
   }
   for (const level of levels) {
     const group = document.createElement("optgroup");
@@ -192,12 +206,15 @@ export function openDeviceLessons({device, deviceName, lessons, lessonId, starte
     el("lesson-plan").readOnly = locked;
     let help = locked ? "This plan was recorded before the observations. Remove them to begin a different investigation." :
       "Record what you will compare and what you expect before your first observation.";
-    if (lesson.stopComparison) {
+    if (lesson.capstone) {
       el("claim-target").readOnly = locked;
       el("claim-predicted").disabled = locked;
-      if (!locked) help = draft.evidence.some(row => row.priorPlan)
-        ? "Your earlier work is saved as Prior plan. Set your target and prediction, then collect two new trials."
-        : "Record your target and prediction before starting the first run. If you already explored this run, choose Restart in the workbench.";
+      if (!locked) {
+        const planFields = lesson.harvestComparison ? "question and prediction" : "target and prediction";
+        help = draft.evidence.some(row => row.priorPlan)
+          ? "Your earlier work is saved as Prior plan. Set your " + planFields + ", then collect two new trials."
+          : "Record your " + planFields + " before starting the first run. If you already explored this run, choose Restart in the workbench.";
+      }
       const pair = lesson.pair(draft.evidence);
       const early = pair ? "Earlier stop at " + pair[0].progress + "%" : "Earlier stop";
       const late = pair ? "Later stop at " + pair[1].progress + "%" : "Later stop";
@@ -205,7 +222,11 @@ export function openDeviceLessons({device, deviceName, lessons, lessonId, starte
       el("claim-stop").options[2].textContent = late;
       el("claim-earlyU").labels[0].textContent = early + " (U)";
       el("claim-lateU").labels[0].textContent = late + " (U)";
-      if (draft.completed && pair) {
+      if (draft.completed && pair && lesson.harvestComparison) {
+        el("claim-explanation").textContent = "I predicted the later receiver would collect " + harvestOutcomes[draft.predicted].toLowerCase() +
+          ". I recorded " + draft.earlyU + " U at " + pair[0].progress + "% and " + draft.lateU + " U at " + pair[1].progress +
+          "%. The later receiver collected " + harvestOutcomes[draft.observed].toLowerCase() + ", which " + draft.verdict + " my prediction.";
+      } else if (draft.completed && pair) {
         const chosen = pair[draft.stop === "early" ? 0 : 1].progress;
         el("claim-explanation").textContent = "I choose the " + chosen + "% stop. I predicted " + targetOutcomes[draft.predicted].toLowerCase() +
           " would reach " + draft.target + " U. I recorded " + draft.earlyU + " U at " + pair[0].progress + "% and " +
@@ -213,7 +234,7 @@ export function openDeviceLessons({device, deviceName, lessons, lessonId, starte
           draft.verdict + " my prediction.";
       }
     }
-    el("claim-explanation").hidden = !lesson.stopComparison || !draft.completed;
+    el("claim-explanation").hidden = !lesson.capstone || !draft.completed;
     el("lesson-plan-help").textContent = help;
   }
   function feedback(text, passed = false) {
@@ -276,13 +297,17 @@ export function openDeviceLessons({device, deviceName, lessons, lessonId, starte
     el("lesson-steps").replaceChildren(...steps);
     guidance.open(lesson, draft);
     el("lesson-planning").hidden = !item.capstone;
-    el("claim-planning").hidden = !item.stopComparison;
-    el("claim-comparison").hidden = !item.stopComparison;
-    if (item.stopComparison) for (const key of claimFields) el("claim-" + key).value = draft[key];
+    el("claim-planning").hidden = !item.capstone;
+    el("claim-comparison").hidden = !item.capstone;
+    if (item.capstone) for (const key of claimFields) el("claim-" + key).value = draft[key];
     el("lesson-plan").value = draft.plan;
     el("lesson-note").value = draft.note;
-    el("lesson-note-label").textContent = item.stopComparison ? "Additional reflection (optional)" :
-      item.capstone ? "Your conclusion and supporting evidence" : "Lab note (optional)";
+    el("lesson-note-field").hidden = Boolean(item.harvestComparison);
+    const archive = el("lesson-prior-note");
+    archive.open = false;
+    archive.hidden = !item.harvestComparison || !draft.note.trim();
+    el("lesson-prior-note-text").textContent = archive.hidden ? "" : draft.note;
+    el("lesson-note-label").textContent = item.stopComparison ? "Additional reflection (optional)" : "Lab note (optional)";
     const label = document.createElement("label");
     label.htmlFor = "lesson-answer";
     label.textContent = item.choices ? "Your interpretation" : "Your answer (" + item.unit + ")";
@@ -306,7 +331,7 @@ export function openDeviceLessons({device, deviceName, lessons, lessonId, starte
   }
   picker.addEventListener("change", () => loadLesson(lessons.find(item => item.id === picker.value)));
   el("lesson-plan").addEventListener("input", e => {
-    if (lesson.stopComparison) runSeenBeforePrediction = startedRun();
+    runSeenBeforePrediction = startedRun();
     draft.plan = e.target.value;
     changed();
   });
@@ -320,15 +345,15 @@ export function openDeviceLessons({device, deviceName, lessons, lessonId, starte
   }
   el("lesson-next").addEventListener("click", () => loadLesson(lessons[lessons.indexOf(lesson) + 1], true));
   el("lesson-capture").addEventListener("click", () => {
-    const planIssue = lesson.stopComparison ? lesson.planIssue(draft) :
-      lesson.capstone && !draft.plan.trim() ? "Write your question and prediction before capturing capstone evidence." : null;
+    const planIssue = lesson.capstone ? lesson.planIssue(draft) : null;
     if (planIssue) {
       el("lesson-capture-status").textContent = planIssue;
       guidance.failed(planIssue);
-      const focusId = !draft.plan.trim() ? "lesson-plan" : !draft.target || !el("claim-target").validity.valid ? "claim-target" : "claim-predicted";
+      const missingTarget = lesson.stopComparison && (!draft.target || !el("claim-target").validity.valid);
+      const focusId = !draft.plan.trim() ? "lesson-plan" : missingTarget ? "claim-target" : "claim-predicted";
       el(focusId).focus(); return;
     }
-    if (lesson.stopComparison && runSeenBeforePrediction && runSeenBeforePrediction === startedRun()) {
+    if (lesson.capstone && runSeenBeforePrediction && runSeenBeforePrediction === startedRun()) {
       el("lesson-capture-status").textContent = "This run was underway when you set your prediction. Choose Restart to test it in a fresh run.";
       guidance.failed(el("lesson-capture-status").textContent);
       return;

@@ -38,23 +38,6 @@ const explanations = {
       {id:"entire-bag", label:"It averages all the liquid in the bag, including the liquid already there at my first observation."}
     ],
     claim: "interval-mean"
-  },
-  "compare-harvests": {
-    prompt: "Choose the later receiver observation from the two transfers that support your difference. What happened to the displayed collected amount?",
-    choices: [
-      {id:"less", label:"The later receiver held fewer units than the earlier receiver."},
-      {id:"same", label:"The receivers held the same number of units at the displayed precision."},
-      {id:"more", label:"The later receiver held more units than the earlier receiver."}
-    ],
-    accepts(lesson, draft, row, choice) {
-      return lesson.comparisons(draft).some(([earlier, later]) => {
-        if (row !== later) return false;
-        const change = Number(later.collectedU.toFixed(1)) - Number(earlier.collectedU.toFixed(1));
-        if (change > 0) return choice === "more";
-        if (change < 0) return choice === "less";
-        return choice === "same";
-      });
-    }
   }
 };
 
@@ -62,8 +45,8 @@ export function reasoningFor(lesson, draft) {
   if ((lesson.capstone && !draft.plan?.trim()) || lesson.check(draft) !== null) return null;
 
   // These lessons already ask for an interpretation and grade the actual
-  // captures behind it. The Cytiva capstone also verifies the student's verdict.
-  if (lesson.choices || lesson.stopComparison) return {automatic:true};
+  // captures behind it. Both capstones also verify the student's verdict.
+  if (lesson.choices || lesson.stopComparison || lesson.harvestComparison) return {automatic:true};
 
   const explanation = explanations[lesson.id];
   if (!explanation) return null;

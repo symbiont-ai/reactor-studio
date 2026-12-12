@@ -93,8 +93,12 @@ export function setupLessonCoach({onHint, onLead, onExplain}) {
     updateText(hintText, showHint ? hint : "");
     hintText.hidden = !showHint;
     let invitation = "";
-    if (leading) invitation = explained ? "Your explanation fits your observations. What would you test next?" :
-      "You lead the next investigation. What question would you like to test?";
+    if (leading) {
+      invitation = "You lead the next investigation. What question would you like to test?";
+      if (explained) invitation = lesson.harvestComparison
+        ? "Your measured harvests and verdict agree. What would you test next?"
+        : "Your explanation fits your observations. What would you test next?";
+    }
     updateText(message, invitation);
     form.hidden = !hasExercise;
     const switchedLesson = lessonId !== lesson.id;

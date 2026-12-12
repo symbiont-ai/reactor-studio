@@ -16,21 +16,23 @@ function numericAnswer(answer) {
   return Number(answer);
 }
 
-function harvestPairs(evidence) {
-  const transfers = recordedTransfers(evidence, true);
-  const pairs = [];
-  for (const earlier of transfers) {
-    for (const later of transfers) {
-      if (earlier.runId !== later.runId && earlier.progress < later.progress) pairs.push([earlier, later]);
-    }
+function harvestPlanIssue({plan, predicted}) {
+  if (!plan?.trim()) return "Write the question you will test with your two harvests.";
+  if (!["more", "less", "same"].includes(predicted)) {
+    return "Predict how the later receiver's inventory will compare with the earlier one before starting your runs.";
   }
-  return pairs;
+  return null;
 }
 
-function matchesDifference([earlier, later], answer) {
-  const displayed = Math.abs(Number(later.collectedU.toFixed(1)) - Number(earlier.collectedU.toFixed(1)));
-  const raw = Math.abs(later.collectedU - earlier.collectedU);
-  return [displayed, raw].some(value => Math.abs(numericAnswer(answer) - value) <= 0.051);
+function harvestComparisonPair(evidence) {
+  // Both sides of a transfer must belong to the current prediction.
+  const current = evidence.filter(row => row.runId && !row.priorPlan);
+  const transfers = recordedTransfers(current, true).sort((a, b) => a.progress - b.progress);
+  for (const earlier of transfers) {
+    const later = transfers.findLast(row => row.progress > earlier.progress && row.runId !== earlier.runId);
+    if (later) return [earlier, later];
+  }
+  return null;
 }
 
 export const distekLessons = [
@@ -169,27 +171,48 @@ export const distekLessons = [
     title: "Defend a harvest comparison",
     level: "Advanced",
     capstone: true,
+    harvestComparison: true,
+    planIssue: harvestPlanIssue,
+    pair: harvestComparisonPair,
     objective: "Plan a two-run experiment and defend a claim about its result.",
     brief: "Your team wants to know how the chosen transfer point changes the amount of reference protein in the receiver. You choose the two stopping points. The replay repeats the same synthetic batch until you intervene, which lets you isolate the effect of that decision.",
     steps: [
-      "Write a testable question about two harvest points. Predict the change in collected units and save your prediction before capturing evidence.",
+      "Write a question about two harvest points. Before starting either run, predict whether the later receiver will hold more, fewer or the same number of units.",
       "In your first run, take a measurable vessel sample and capture it. At that same point, choose Harvest batch and capture the receiver.",
       "Choose Restart. Repeat the sample, capture, harvest and capture sequence at a different point in the new run. For a manual comparison, choose two points before the end of the timeline.",
-      "Calculate the difference between the two collected amounts. In your note, identify the two run percentages, cite both results, and say whether they support your prediction."
+      "Cite the two receiver amounts and calculate their absolute difference. Compare the measured direction with your prediction. If you recorded extra transfers, use the earliest and latest qualifying stops from separate runs."
     ],
-    hint: "Compare the Collected reading after each transfer. If you saved more than two pairs, identify which pair your calculation uses in your note.",
+    hint: "Read Collected in each closed receiver observation. Which reading was larger, or were they equal at the displayed precision? Compare that pattern with your prediction.",
     question: "By how many product units did your two receiver inventories differ? Enter the absolute difference to one decimal place.",
     unit: "U",
-    feedback: "Your calculation matches two independently recorded transfers. Review your note for both run percentages, both collected amounts and a comparison with your prediction.",
+    feedback: "Your cited receiver amounts, their difference and your verdict agree with the two recorded transfers and your original prediction.",
     extension: "What extra evidence would you need before using this difference to make a claim about a physical reactor? State a measurement and what outcome would change your mind.",
-    comparisons: draft => harvestPairs(draft.evidence).filter(pair => matchesDifference(pair, draft.answer)),
-    check({evidence, answer, note}) {
-      const pairs = harvestPairs(evidence);
-      if (!pairs.length) return "Use two separate runs and different stop points. Each needs a captured, detectable vessel sample and a receiver capture immediately after harvest at the same percentage.";
-      if (!pairs.some(pair => matchesDifference(pair, answer))) {
-        return "Find your two post-harvest Collected readings in U and subtract the smaller value from the larger.";
+    check(draft) {
+      const planIssue = harvestPlanIssue(draft);
+      if (planIssue) return planIssue;
+      const pair = harvestComparisonPair(draft.evidence);
+      if (!pair) return "Use two separate runs and different stop points. Each needs a captured, detectable vessel sample and a receiver capture immediately after harvest at the same percentage.";
+
+      // The student can see tenths of a unit. Use those same readings for both
+      // the difference and direction, including a tie after rounding.
+      const [early, late] = pair.map(row => Number(row.collectedU.toFixed(1)));
+      if (numericAnswer(draft.earlyU) !== early) {
+        return "Cite the Collected amount in U from the earlier stop's closed receiver observation.";
       }
-      if (!note?.trim()) return "Add your interpretation. Identify the two stop percentages, both collected amounts and what happened to your prediction.";
+      if (numericAnswer(draft.lateU) !== late) {
+        return "Cite the Collected amount in U from the later stop's closed receiver observation.";
+      }
+      if (numericAnswer(draft.answer) !== Number(Math.abs(late - early).toFixed(1))) {
+        return "Subtract the smaller displayed receiver amount from the larger. Enter the difference to one decimal place.";
+      }
+      const observed = late > early ? "more" : late < early ? "less" : "same";
+      if (draft.observed !== observed) {
+        return "Compare the two cited amounts. How did the later receiver's inventory compare with the earlier one?";
+      }
+      const verdict = draft.predicted === observed ? "supports" : "contradicts";
+      if (draft.verdict !== verdict) {
+        return "Compare the measured direction with your original prediction. Decide whether they agree.";
+      }
       return null;
     }
   }

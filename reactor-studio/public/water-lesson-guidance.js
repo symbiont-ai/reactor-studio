@@ -43,7 +43,8 @@ function hasExplanation(draft, reasoning) {
 function attemptKey(lesson, draft, issue) {
   const fields = [issue, draft.answer, draft.evidence];
   if (lesson.capstone) fields.push(draft.plan);
-  if (lesson.stopComparison) fields.push(draft.target, draft.predicted, draft.earlyU, draft.lateU, draft.stop, draft.observed, draft.verdict);
+  if (lesson.capstone) fields.push(draft.predicted, draft.earlyU, draft.lateU, draft.observed, draft.verdict);
+  if (lesson.stopComparison) fields.push(draft.target, draft.stop);
   let hash = 2166136261;
   for (const char of JSON.stringify(fields)) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
   return hash.toString(36);

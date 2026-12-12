@@ -78,16 +78,66 @@ retry(proxy, [steady[0],steady[0]], proxy.choices[1]);
 retry(proxy, [steady[0],snapshot(97)], proxy.choices[1]);
 
 const evidence = [...first,...second];
-const note = "The later receiver held more units. Both simulated batches used the same source trajectory.";
-const difference = (Number(second[1].collectedU.toFixed(1)) - Number(first[1].collectedU.toFixed(1))).toFixed(1);
-pass(comparison, evidence, difference, note);
-pass(comparison, [...second,...first], difference, note);
-retry(comparison, evidence, difference, " ");
-retry(comparison, evidence, "0", note);
-retry(comparison, [first[1], second[1]], difference, note);
-retry(comparison, [...first,...pairAtStop(75,"first")], difference, note);
-retry(comparison, [...first,...pairAtStop(50,"second")], "0", note);
-retry(comparison, [...first,snapshot(75,{runId:"second"}),second[1]], difference, note);
+const claim = {
+  plan:"How does waiting until 75% affect the receiver compared with 50%?",
+  predicted:"more", evidence, earlyU:"24.2", lateU:"59.6", answer:"35.4", observed:"more", verdict:"supports"
+};
+function checkClaim(changes, expectedFeedback = null) {
+  const attempt = {...claim, ...changes};
+  const feedback = comparison.check(attempt);
+  if (expectedFeedback) {
+    assert.match(feedback, expectedFeedback);
+    assert.equal(reasoningFor(comparison, attempt), null, "A rejected claim must keep the extension locked");
+  } else {
+    assert.equal(feedback, null);
+    assert.deepEqual(reasoningFor(comparison, attempt), {automatic:true});
+  }
+}
+checkClaim({});
+checkClaim({evidence:[...second,...first]});
+checkClaim({predicted:"same", verdict:"contradicts"});
+checkClaim({plan:"  "}, /question/i);
+checkClaim({predicted:""}, /predict/i);
+checkClaim({evidence:first}, /two separate runs/i);
+checkClaim({evidence:[first[1], second[1]]}, /two separate runs/i);
+checkClaim({evidence:[...first,...pairAtStop(75,"first")]}, /two separate runs/i);
+checkClaim({evidence:[...first,...pairAtStop(50,"second")]}, /two separate runs/i);
+checkClaim({evidence:[...first,snapshot(75,{runId:"second"}),second[1]]}, /detectable/i);
+for (const index of [0,1,2,3]) {
+  const withPriorRecord = evidence.map((row, i) => i === index ? {...row, priorPlan:true} : row);
+  checkClaim({evidence:withPriorRecord}, /two separate runs/i);
+}
+checkClaim({earlyU:"", lateU:"", observed:"", verdict:"", note:"I looked at the glass."}, /earlier stop/i);
+checkClaim({earlyU:claim.lateU, lateU:claim.earlyU}, /earlier stop/i);
+checkClaim({lateU:claim.earlyU}, /later stop/i);
+checkClaim({answer:"35.44"}, /difference/i);
+checkClaim({observed:"less", verdict:"contradicts", note:"The earlier transfer collected more than the later one."}, /cited amounts/i);
+checkClaim({verdict:"contradicts"}, /prediction/i);
+checkClaim({verdict:""}, /prediction/i);
+
+// The student may capture more than two qualifying transfers or enter them backwards.
+const extra = pairAtStop(90, "third");
+const extraEvidence = [...second,...extra,...first];
+assert.deepEqual(comparison.pair(extraEvidence), [first[1],extra[1]]);
+checkClaim({evidence:extraEvidence}, /later stop/i);
+const latestU = extra[1].collectedU.toFixed(1);
+checkClaim({evidence:extraEvidence, lateU:latestU, answer:(Number(latestU) - Number(claim.earlyU)).toFixed(1)});
+
+// These receiver fixtures exercise outcomes other than the increasing demo and
+// the difference between the two displayed amounts versus unrounded internals.
+function withUnits([open, closed], amount) {
+  return [{...open, vesselU:amount}, {...closed, collectedU:amount}];
+}
+const tied = [...withUnits(first, 12.46), ...withUnits(second, 12.54)];
+checkClaim({evidence:tied, earlyU:"12.5", lateU:"12.5", answer:"0.0", predicted:"same", observed:"same", verdict:"supports"});
+checkClaim({evidence:tied, earlyU:"12.5", lateU:"12.5", answer:"0.1", observed:"more"}, /difference/i);
+checkClaim({evidence:tied, earlyU:"12.5", lateU:"12.5", answer:"0", observed:"more"}, /cited amounts/i);
+const falling = [...withUnits(first, 28.84), ...withUnits(second, 14.76)];
+checkClaim({evidence:falling, earlyU:"28.8", lateU:"14.8", answer:"14.0", observed:"less", verdict:"contradicts"});
+checkClaim({evidence:falling, earlyU:"28.8", lateU:"14.8", answer:"14.1", observed:"less", verdict:"contradicts"}, /difference/i);
+const legacy = {completed:true, plan:claim.plan, evidence, answer:claim.answer, note:"The earlier transfer collected more."};
+assert.match(comparison.check(legacy), /predict/i);
+assert.equal(reasoningFor(comparison, legacy), null);
 
 // An interpretation with its required captures already demonstrates reasoning.
 for (const [lesson, rows, answer] of [
@@ -105,12 +155,4 @@ assert.ok(explainEstimate.accepts(later, "working-volume"));
 assert.ok(!explainEstimate.accepts(otherSample, "working-volume"));
 assert.ok(!explainEstimate.accepts(later, "nominal-volume"));
 assert.ok(!explainEstimate.accepts({...later}, "working-volume"));
-const extra = pairAtStop(90, "third");
-const report = {evidence:[...evidence, ...extra], answer:difference, plan:"Will the later harvest yield more?", note:"I guessed."};
-const explainHarvest = reasoningFor(comparison, report);
-assert.ok(!explainHarvest.automatic);
-assert.ok(explainHarvest.accepts(second[1], "more"));
-for (const bad of [first[1], second[0], extra[1]]) assert.ok(!explainHarvest.accepts(bad, "more"));
-assert.ok(!explainHarvest.accepts(second[1], "less"));
-assert.equal(reasoningFor(comparison, {...report, plan:""}), null);
-console.log("PASS six Distek lessons: live-model evidence, distinct sample sites, matched transfers, rounded calculations, two-run capstone and targeted retries.");
+console.log("PASS six Distek lessons, including both receiver citations, displayed difference, measured direction, and verdict on a pre-run prediction.");
