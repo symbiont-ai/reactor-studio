@@ -4,6 +4,14 @@ Reactor Studio is a browser-based teaching lab. Students explore a Distek BIOne 
 
 [Open the online classroom](https://reactor-studio.ilknur-icke.workers.dev/) · [Distek lab](https://reactor-studio.ilknur-icke.workers.dev/reactors/distek) · [Cytiva lab](https://reactor-studio.ilknur-icke.workers.dev/reactors/cytiva)
 
+## Watch the teaser
+
+Can a camera outside a reactor track the water level? In this 70-second walkthrough, a student builds a virtual vessel, programs the camera with visual blocks, and checks its reading against a sight glass before and after adding water.
+
+[![Watch the teaser. The workbench shows the camera reading 57 mm and the sight glass reading 56.6 mm.](media/teaser/reactor-studio-teaser.jpg)](media/teaser/reactor-studio-teaser.mp4)
+
+[Download the MP4](https://raw.githubusercontent.com/symbiont-ai/reactor-studio/main/media/teaser/reactor-studio-teaser.mp4) · [English captions](media/teaser/reactor-studio-teaser.en.vtt)
+
 ## Run the lab
 
 Install Node.js 22.13 or newer, then run these commands from the repository root.

@@ -1,0 +1,49 @@
+WEBVTT
+
+00:00.200 --> 00:03.080
+Can a camera outside a vessel track the water level?
+
+00:03.300 --> 00:07.993
+Start an original design. Choose the camera level sensor and visual blocks.
+
+00:08.800 --> 00:15.051
+In Assembly, make the cylinder 150 millimeters across and 180 millimeters tall.
+
+00:15.271 --> 00:17.105
+Start with one liter of water.
+
+00:17.920 --> 00:20.651
+Add the vessel, mount, and external camera.
+
+00:20.871 --> 00:24.455
+Select the temperature probe, heater, and instrument connections.
+
+00:25.240 --> 00:27.480
+In Program, choose Strongest edge.
+
+00:27.700 --> 00:32.137
+Place Region A thirty percent across the image to look for the waterline.
+
+00:32.920 --> 00:35.565
+In Experiment, choose Nominal commissioning.
+
+00:35.785 --> 00:40.223
+Predict a water level of about 57 millimeters, then run the trial.
+
+00:41.040 --> 00:44.837
+Reveal the reference. The camera reads 57 millimeters.
+
+00:45.057 --> 00:48.556
+The independent sight glass reads 56.6.
+
+00:49.360 --> 00:51.600
+Keep the lamp fixed for the second trial.
+
+00:51.820 --> 00:58.263
+Select Change fill and add 0.20 liters at 12 seconds. How far will the water rise?
+
+00:59.080 --> 01:05.992
+At 24 seconds, the camera reads 68 millimeters. The sight glass reads 67.9.
+
+01:06.212 --> 01:08.473
+What would happen if you moved only the lamp?
