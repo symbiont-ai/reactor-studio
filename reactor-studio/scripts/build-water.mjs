@@ -1,4 +1,4 @@
-import { mkdir, copyFile, writeFile } from 'node:fs/promises';
+import { mkdir, copyFile, writeFile, readdir, unlink } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { distekCues } from '../public/water-distek-cues.js';
@@ -8,7 +8,8 @@ import { cytivaCues } from '../public/water-cytiva-cues.js';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const destination = join(root, 'dist', 'water');
 const files = [
-  'server/water-local.mjs', 'server/water-api.mjs', 'server/water-engine.mjs',
+  'server/water-local.mjs', 'server/water-api.mjs', 'server/water-classroom.mjs', 'server/water-engine.mjs',
+  'server/water-guide-policy.mjs',
   'server/water-guide.mjs', 'server/cli-guide.mjs', 'server/guide-choice.schema.json',
   'public/water-lab.html', 'public/water-lab.css', 'public/water-lab.js',
   'public/water-scene.js', 'public/water-readouts.js', 'public/reactor-mark.svg', 'public/favicon.svg',
@@ -27,6 +28,28 @@ const files = [
   ...Object.keys(distekCues).map(key => 'public/water-distek-' + key + '.mp3'),
   ...Object.keys(cytivaCues).map(key => 'public/water-cytiva-' + key + '.mp3')
 ];
+if (process.argv.includes('--cloud-assets')) {
+  // Keep Wrangler's watched directory in place. Only the browser allowlist
+  // belongs in this upload tree, independently of local builds and class data.
+  const assets = join(root, 'dist', 'classroom-assets');
+  const names = new Set(files.filter(path => path.startsWith('public/')).map(path => path.slice('public/'.length)));
+  await mkdir(assets, {recursive:true});
+  async function prune(prefix = '') {
+    for (const entry of await readdir(join(assets, prefix), {withFileTypes:true})) {
+      const name = prefix + entry.name;
+      if (entry.isDirectory() && !entry.isSymbolicLink()) await prune(name + '/');
+      else if (entry.isSymbolicLink() || !names.has(name)) await unlink(join(assets, name));
+    }
+  }
+  await prune();
+  for (const name of names) {
+    const target = join(assets, name);
+    await mkdir(dirname(target), {recursive:true});
+    await copyFile(join(root, 'public', name), target);
+  }
+  console.log('Built the public classroom assets.');
+  process.exit(0);
+}
 for (const name of files) {
   const target = join(destination, name);
   await mkdir(dirname(target), { recursive:true });

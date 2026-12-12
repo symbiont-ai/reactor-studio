@@ -1,6 +1,6 @@
 # Reactor Studio
 
-Reactor Studio is a local browser lab. Students can first explore what two bioreactors manufacture, then design and test a camera level sensor or a water thermostat. They can modify a Distek BIOne 1250 glass-vessel profile, modify a Cytiva Xcellerex XDR-10 bag profile, or assemble an original device. Both instrument paths use the same simulated vessel and clock.
+Reactor Studio is a browser lab. Students can first explore what two bioreactors manufacture, then design and test a camera level sensor or a water thermostat. They can modify a Distek BIOne 1250 glass-vessel profile, modify a Cytiva Xcellerex XDR-10 bag profile, or assemble an original device. Both instrument paths use the same simulated vessel and clock.
 
 ## Run the classroom
 
@@ -12,7 +12,13 @@ npm start
 
 Open [the water lab](http://127.0.0.1:4176). Choose **Join class**, create a student username and password, and use the student code printed by the server. The default student code is `LAB`. For instructor review, create a second account in another browser profile with the separate instructor code printed at startup. Existing accounts can sign in after a restart.
 
-`npm run dev` starts the same local lab. The browser runtime and water server use native modules and Node built-ins. They run without a dependency install or external services. The server binds to loopback. A remotely accessible class deployment would need its own host, authentication and data operations.
+`npm run dev` starts the same local lab. The browser runtime and local server use native modules and Node built-ins. They run without a dependency install or external services. The local server binds to loopback.
+
+## Online classroom
+
+Students can use the Distek and Cytiva demonstrations and lessons as guests. The lesson notebook saves their progress in the browser they use for class. Students who want to save an instrument design or submit a water-lab trial can join the hosted classroom with the student enrollment code `LAB`. [Open Reactor Studio](https://reactor-studio.ilknur-icke.workers.dev/)
+
+The online classroom serves the lesson assets through Cloudflare Workers and stores accounts, design revisions and submissions in a SQLite-backed Durable Object. To deploy from this directory, install the locked dependencies, sign in to the intended Cloudflare account with Wrangler, then run `npm run deploy:classroom`. Wrangler builds the classroom assets and applies the Durable Object migration in `wrangler.classroom.jsonc`. Configure instructor enrollment through the Worker secret `WATER_LAB_INSTRUCTOR_CODE`.
 
 ## Start with manufacturing
 
@@ -67,7 +73,7 @@ To rerecord on Windows, place `kokoro-v1.0.int8.onnx` and `voices-v1.0.bin` from
 | Browser UI | HTML, CSS and JavaScript modules. Canvas presents the optical frame, feature overlay and temperature trace. |
 | Simulation | Deterministic JavaScript solver on Node.js. Volume and heat balances, separate wall and water temperatures, probe lag, inert-water camera pixels and a bounded thermostat. The default solver step is 0.25 s with 1 s samples. |
 | Editors | Visual parameter blocks and a restricted instrument language compile to the same measurement or heater rule. |
-| Classroom | Local Node HTTP server, SQLite, password-derived hashes and cookie sessions. Design revisions, predictions and replay snapshots remain on this computer. |
+| Classroom | Cookie sessions and SQLite. The local Node server keeps classroom records on the host computer. The online Worker keeps its own classroom records in durable storage. |
 | Guide | Evidence-based rules choose prompts, facts, hints or independent work. Instructor review supports natural-language answers the automatic rubric misses. An optional local Codex CLI can select between reviewed open prompts during instructor rehearsal. |
 
 The reference equipment dimensions and synthetic optical and thermal assumptions are documented in the [course handoff](../specifications/REACTOR_STUDIO_HANDOFF.md). Independent physical calibration and an assessed manufacturing lesson validated against process measurements are later milestones.

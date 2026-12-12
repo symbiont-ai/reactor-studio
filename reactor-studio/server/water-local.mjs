@@ -8,7 +8,7 @@ import { pipeline } from "node:stream/promises";
 import { createWaterService } from "./water-api.mjs";
 import { distekCues } from "../public/water-distek-cues.js";
 import { cytivaCues } from "../public/water-cytiva-cues.js";
-import { parseReactorPath, reactorPath } from "../public/water-reactor-routes.js";
+import { parseReactorPath, reactorRedirect } from "../public/water-reactor-routes.js";
 
 const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
 const LEGACY = new Set(["studio.html","studio.css","studio.js","scene.js","coach.js","experiment.js","learning.js","favicon.svg","reactor-mark.svg"]);
@@ -57,21 +57,12 @@ export function startWaterServer({port=4176, logStartup=true, ...options}={}) {
         res.end(Buffer.from(await output.arrayBuffer())); return;
       }
       if(req.method!=="GET"&&req.method!=="HEAD"){res.writeHead(405,{Allow:"GET, HEAD"}).end();return;}
-      if(url.pathname==="/water-manufacturing.html") {
-        const params=url.searchParams;
-        const device=params.get("device")==="cytiva"?"cytiva":"distek";
-        const inLessons=params.get("view")==="lessons"||params.has("lesson");
-        const oldLesson=params.get("lesson")??"";
-        const lessonId=/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(oldLesson)?oldLesson:"";
-        for(const key of ["device","view","lesson"])params.delete(key);
-        res.writeHead(308,{Location:reactorPath(device,inLessons,lessonId)+url.search}).end();
+      const redirect=reactorRedirect(url);
+      if(redirect) {
+        res.writeHead(308,{Location:redirect}).end();
         return;
       }
       const route=parseReactorPath(url.pathname);
-      if(route && url.pathname.endsWith("/")) {
-        res.writeHead(308,{Location:reactorPath(route.device,route.inLessons,route.lessonId)+url.search}).end();
-        return;
-      }
       const name=route?"water-manufacturing.html":url.pathname==="/"?"water-lab.html":url.pathname.slice(1);
       if(!LEGACY.has(name)&&!AUDIO_FILES.has(name)&&!INTRO_ASSET.test(name)&&name!=="water-welcome.vtt"&&!/^water-[a-z0-9-]+\.(?:html|css|m?js|svg|png|jpg|webp|woff2)$/.test(name)){
         res.writeHead(404).end("Not found");return;

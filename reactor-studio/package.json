@@ -11,6 +11,7 @@
     "dev:prototype": "node scripts/run-framework.mjs dev",
     "build": "node scripts/run-framework.mjs build && node scripts/build-water.mjs",
     "build:water": "node scripts/build-water.mjs",
+    "deploy:classroom": "wrangler deploy --config wrangler.classroom.jsonc",
     "start": "node --experimental-sqlite server/water-local.mjs",
     "start:prototype": "node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js dev --config dist/server/wrangler.json --local --persist-to .wrangler/state --ip 127.0.0.1 --inspector-port 0",
     "eval:water": "npm run eval:solver && npm run eval:tutor && npm run eval:api",

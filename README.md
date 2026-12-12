@@ -1,6 +1,8 @@
 # Reactor Studio
 
-Reactor Studio is an online teaching lab that runs locally in a browser. Students explore a Distek BIOne 1250 glass-vessel system and a Cytiva Xcellerex XDR-10 bag system through narrated introductions, simulated manufacturing runs and adaptive lessons. The design studio also supports camera level sensors, water thermostats and custom reactor designs.
+Reactor Studio is a browser-based teaching lab. Students explore a Distek BIOne 1250 glass-vessel system and a Cytiva Xcellerex XDR-10 bag system through narrated introductions, simulated manufacturing runs and adaptive lessons. The design studio also supports camera level sensors, water thermostats and custom reactor designs.
+
+[Open the online classroom](https://reactor-studio.ilknur-icke.workers.dev/) · [Distek lab](https://reactor-studio.ilknur-icke.workers.dev/reactors/distek) · [Cytiva lab](https://reactor-studio.ilknur-icke.workers.dev/reactors/cytiva)
 
 ## Run the lab
 

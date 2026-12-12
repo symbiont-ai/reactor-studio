@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "reactor-studio",
+  "main": "./worker/public-classroom.mjs",
+  "compatibility_date": "2026-05-22",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "build": {"command":"node scripts/build-water.mjs --cloud-assets"},
+  "assets": {
+    "directory": "./dist/classroom-assets",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "run_worker_first": ["/", "/reactors/*", "/api/*", "/water-manufacturing.html"]
+  },
+  "durable_objects": {
+    "bindings": [{"name":"CLASSROOM", "class_name":"Classroom"}]
+  },
+  "migrations": [{"tag":"v1", "new_sqlite_classes":["Classroom"]}]
+}
