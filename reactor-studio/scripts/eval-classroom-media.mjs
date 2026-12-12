@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
+import {teaserAssets} from "../server/water-teaser-assets.mjs";
 
 // Read-only transport check, safe to run against an active classroom.
 const origin = new URL(process.argv[2] ?? "http://127.0.0.1:4198").origin;
 for (const [path, mime] of [
+  ["media/teaser/reactor-studio-teaser.mp4", "video/mp4"],
   ["media/intros/distek-intro.mp4", "video/mp4"], ["media/intros/cytiva-intro.mp4", "video/mp4"],
   ["media/intros/cytiva-questions.mp3", "audio/mpeg"], ["water-distek-intro.mp3", "audio/mpeg"]
 ]) {
-  const file = await readFile(new URL("../public/" + path, import.meta.url));
+  const file = await readFile(teaserAssets.get(path) ?? new URL("../public/" + path, import.meta.url));
   const url = origin + "/" + path;
   const info = await fetch(url, {method:"HEAD", headers:{range:"bytes=1-3"}});
   assert.equal(info.status, 200);

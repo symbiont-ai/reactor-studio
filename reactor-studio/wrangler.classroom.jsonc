@@ -11,7 +11,7 @@
     "directory": "./dist/classroom-assets",
     "binding": "ASSETS",
     "html_handling": "none",
-    "run_worker_first": ["/", "/reactors/*", "/api/*", "/water-manufacturing.html", "/media/intros/*", "/water-*.mp3"]
+    "run_worker_first": ["/", "/reactors/*", "/api/*", "/water-manufacturing.html", "/media/intros/*", "/media/teaser/reactor-studio-teaser.mp4", "/water-*.mp3"]
   },
   "durable_objects": {
     "bindings": [{"name":"CLASSROOM", "class_name":"Classroom"}]

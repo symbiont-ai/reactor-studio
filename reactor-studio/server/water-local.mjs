@@ -7,6 +7,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { createWaterService } from "./water-api.mjs";
 import { singleByteRange } from "./water-byte-range.mjs";
+import { teaserAssets } from "./water-teaser-assets.mjs";
 import { distekCues } from "../public/water-distek-cues.js";
 import { cytivaCues } from "../public/water-cytiva-cues.js";
 import { parseReactorPath, reactorRedirect } from "../public/water-reactor-routes.js";
@@ -51,10 +52,10 @@ export function startWaterServer({port=4176, logStartup=true, ...options}={}) {
       }
       const route=parseReactorPath(url.pathname);
       const name=route?"water-manufacturing.html":url.pathname==="/"?"water-lab.html":url.pathname.slice(1);
-      if(!LEGACY.has(name)&&!AUDIO_FILES.has(name)&&!INTRO_ASSET.test(name)&&name!=="water-welcome.vtt"&&!/^water-[a-z0-9-]+\.(?:html|css|m?js|svg|png|jpg|webp|woff2)$/.test(name)){
+      if(!teaserAssets.has(name)&&!LEGACY.has(name)&&!AUDIO_FILES.has(name)&&!INTRO_ASSET.test(name)&&name!=="water-welcome.vtt"&&!/^water-[a-z0-9-]+\.(?:html|css|m?js|svg|png|jpg|webp|woff2)$/.test(name)){
         res.writeHead(404).end("Not found");return;
       }
-      const target=resolve(PUBLIC,name);
+      const target=teaserAssets.get(name) ?? resolve(PUBLIC,name);
       const info=await stat(target);
       if(!info.isFile()){res.writeHead(404).end("Not found");return;}
       const headers={"Content-Type":MIMES[extname(target)]??"application/octet-stream","Content-Length":info.size,"Cache-Control":"no-cache"};

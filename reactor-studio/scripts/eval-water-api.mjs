@@ -220,11 +220,12 @@ try {
     console.log("HTTP smoke: root page, authenticated JSON session, incomplete-save recovery and static-file boundaries passed.");
     const guideCues=["intro", "sample", "reading", "decision", "harvest"];
     const tracks=["water-welcome", ...["distek","cytiva"].flatMap(device => guideCues.map(cue => "water-"+device+"-"+cue))];
-    for(const name of tracks) {
-      const track=base+"/"+name+".mp3";
+    const teaser="media/teaser/reactor-studio-teaser";
+    for(const name of [...tracks.map(track => track+".mp3"), teaser+".mp4"]) {
+      const track=base+"/"+name;
       const metadata=await fetch(track,{method:"HEAD",headers:{Range:"bytes=2-5"}});
       assert.equal(metadata.status,200,name);
-      assert.equal(metadata.headers.get("content-type"),"audio/mpeg");
+      assert.equal(metadata.headers.get("content-type"),name.endsWith(".mp4") ? "video/mp4" : "audio/mpeg");
       assert.equal(metadata.headers.get("accept-ranges"),"bytes");
       assert.equal((await metadata.arrayBuffer()).byteLength,0);
       const length=Number(metadata.headers.get("content-length"));
@@ -245,12 +246,19 @@ try {
       assert.equal(beyond.headers.get("content-range"),"bytes */"+length);
       assert.equal((await beyond.arrayBuffer()).byteLength,0);
     }
-    const captions=await fetch(base+"/water-welcome.vtt");
-    assert.equal(captions.status,200);
-    assert.match(captions.headers.get("content-type"),/^text\/vtt\b/);
-    assert.match(await captions.text(),/^WEBVTT/);
+    for(const path of ["water-welcome.vtt", teaser+".en.vtt"]) {
+      const captions=await fetch(base+"/"+path);
+      assert.equal(captions.status,200,path);
+      assert.match(captions.headers.get("content-type"),/^text\/vtt\b/);
+      assert.match(await captions.text(),/^WEBVTT/);
+    }
+    const poster=await fetch(base+"/"+teaser+".jpg");
+    assert.equal(poster.status,200);
+    assert.equal(poster.headers.get("content-type"),"image/jpeg");
+    assert.equal(Buffer.from(await poster.arrayBuffer()).readUInt16BE(0),0xffd8);
+    assert.equal((await fetch(base+"/media/teaser/unlisted.mp4")).status,404);
     assert.equal((await fetch(base+"/water-unlisted.mp3")).status,404);
-    console.log("Narration media: welcome and both five-part guides passed GET, HEAD, bounded/open/suffix ranges and unsatisfiable range checks. Welcome VTT passed.");
+    console.log("Welcome, device guides and teaser passed media range checks. Teaser poster and captions served to guests.");
   } finally { await new Promise(resolve=>server.close(resolve)); }
 
   // Frozen source cards survive later software catalogs, including changes in hardware dimensions.

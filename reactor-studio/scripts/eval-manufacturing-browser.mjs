@@ -119,6 +119,30 @@ async function openFromHome(device) {
   await waitForProgress({min:0, max:0});
 }
 
+async function checkHomeTeaser() {
+  await page.goto(root);
+  const video = page.locator("#studio-teaser");
+  await video.waitFor({state:"visible"});
+  assert.ok(await video.evaluate(el => el.paused && el.currentTime === 0 && el.controls && !el.autoplay));
+  const captions = video.locator('track[kind="captions"][srclang="en"]');
+  await captions.evaluate(el => { el.track.mode = "showing"; });
+  await video.focus();
+  await page.keyboard.press("Space");
+  await page.waitForFunction(() => {
+    const film = document.querySelector("#studio-teaser");
+    return !film.paused && film.currentTime > 0.2 && film.videoWidth > 0;
+  });
+  await video.evaluate(el => { el.currentTime = 45.5; });
+  await page.waitForFunction(() => {
+    const film = document.querySelector("#studio-teaser");
+    const track = film.querySelector('track[srclang="en"]').track;
+    return !film.seeking && film.currentTime >= 45.5 &&
+      Array.from(track.activeCues || []).some(cue => /sight glass/i.test(cue.text));
+  });
+  await page.keyboard.press("Space");
+  await page.waitForFunction(() => document.querySelector("#studio-teaser").paused);
+}
+
 async function checkIntroFilm(device) {
   const path = "/reactors/" + device;
   const media = root + "/media/intros/" + device + "-intro";
@@ -287,6 +311,7 @@ async function checkGraphicsRecovery() {
 }
 
 try {
+  await checkHomeTeaser();
   await openFromHome("distek");
   await checkProcess("distek");
   await keyActivate(field("device-cytiva"));

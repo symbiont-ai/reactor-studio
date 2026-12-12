@@ -95,7 +95,9 @@ function layout() {
   const isProject = !!s.project, review = !!s.submission;
   document.body.classList.toggle('active-workbench',isProject && !s.catalog);
   show('catalog',s.catalog); show('workspace',!s.catalog);
-  show('manufacturing-intro',!s.user || s.catalog);
+  const showOverview = !s.user || s.catalog;
+  show('lab-overview',showOverview);
+  if (!showOverview && !$('studio-teaser').paused) $('studio-teaser').pause();
   show('trial-badge',isProject && !s.catalog);
   show('auth-panel',!s.user); show('preview-info',!s.user);
   show('orientation',isProject && !s.catalog && !review && s.user?.role === 'student');
