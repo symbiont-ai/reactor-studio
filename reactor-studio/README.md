@@ -76,7 +76,7 @@ To rerecord on Windows, place `kokoro-v1.0.int8.onnx` and `voices-v1.0.bin` from
 | Classroom | Cookie sessions and SQLite. The local Node server keeps classroom records on the host computer. The online Worker keeps its own classroom records in durable storage. |
 | Guide | Evidence-based rules choose prompts, facts, hints or independent work. Instructor review supports natural-language answers the automatic rubric misses. An optional local Codex CLI can select between reviewed open prompts during instructor rehearsal. |
 
-The reference equipment dimensions and synthetic optical and thermal assumptions are documented in the [course handoff](../specifications/REACTOR_STUDIO_HANDOFF.md). Independent physical calibration and an assessed manufacturing lesson validated against process measurements are later milestones.
+The equipment profiles use reference dimensions and synthetic optical and thermal parameters. Independent physical calibration and validation against manufacturing process measurements are later milestones.
 
 The source checkout stores the SQLite file under `.sites-runtime/water-lab.sqlite`. Set `WATER_LAB_DB` to choose another location. Set `WATER_LAB_PORT` to change the port. The server reads `WATER_LAB_CLASS_CODE` and `WATER_LAB_INSTRUCTOR_CODE` for custom enrollment codes. The default instructor enrollment code rotates each time the server starts.
 
@@ -95,7 +95,7 @@ npm run eval:lessons:browser
 npm run build:water
 ```
 
-The numerical, guide and API checks use local fixtures and isolated test databases. The load script runs 25 simulated students. For the browser suite install Playwright and Chromium or point `PLAYWRIGHT_MODULE` at an existing Playwright entry module. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` when using a separately installed Chromium. Browser screenshots are written to `.sites-runtime/water-browser/`. See the [evidence report](../specifications/WATER_LAB_EVIDENCE.md) for the executed checks and remaining measurements.
+The numerical, guide and API checks use local fixtures and isolated test databases. The load script runs 25 simulated students. For the browser suite install Playwright and Chromium or point `PLAYWRIGHT_MODULE` at an existing Playwright entry module. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` when using a separately installed Chromium. Browser screenshots are written to `.sites-runtime/water-browser/`.
 
 `npm run build:water` creates a self-contained local Node app in `dist/water`. Run `npm start` there to open the packaged classroom. Its default database is `.reactor-studio/water-lab.sqlite` under the current user's home directory, outside the build output. Point `WATER_LAB_DB` at the source checkout database to open the same classroom.
 

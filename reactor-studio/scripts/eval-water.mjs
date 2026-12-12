@@ -5,7 +5,7 @@ import {
   levelAtVolume, mountFit, readRegion, renderCamera, runWater, thermostat, transferVolume, validateDesign
 } from "../server/water-engine.mjs";
 
-const {fixtures} = JSON.parse(readFileSync(new URL("../../specifications/reactor-studio-evals.json", import.meta.url)));
+const fixtures = JSON.parse(readFileSync(new URL("./fixtures/water-solver.json", import.meta.url)));
 const dual = {regionA: 0.3, regionB: 0.7, threshold_mm: 5};
 const seed = "water-fixture-v1";
 const defaults = validateDesign(dual);
