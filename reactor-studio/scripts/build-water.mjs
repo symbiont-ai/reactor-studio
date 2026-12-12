@@ -9,7 +9,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const destination = join(root, 'dist', 'water');
 const files = [
   'server/water-local.mjs', 'server/water-api.mjs', 'server/water-classroom.mjs', 'server/water-engine.mjs',
-  'server/water-guide-policy.mjs',
+  'server/water-guide-policy.mjs', 'server/water-byte-range.mjs',
   'server/water-guide.mjs', 'server/cli-guide.mjs', 'server/guide-choice.schema.json',
   'public/water-lab.html', 'public/water-lab.css', 'public/water-lab.js',
   'public/water-scene.js', 'public/water-readouts.js', 'public/reactor-mark.svg', 'public/favicon.svg',
