@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "enum": ["evidence", "prediction", "comparison", "scope"]
+    }
+  },
+  "additionalProperties": false,
+  "required": ["id"]
+}

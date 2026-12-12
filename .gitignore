@@ -1,0 +1,12 @@
+*.log
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.onnx
+__pycache__/
+.openai/
+.env
+.env.*
+.DS_Store
+Thumbs.db

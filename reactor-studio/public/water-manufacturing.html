@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f3ed">
+  <title>Manufacturing demos · Reactor Studio</title>
+  <link rel="icon" href="/reactor-mark.svg">
+  <link rel="stylesheet" href="/water-manufacturing.css">
+  <link rel="stylesheet" href="/water-lessons.css">
+  <script type="module" src="/water-manufacturing.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to demonstration</a>
+  <header class="mast"><div class="shell mast-inner">
+    <a href="/" class="brand"><img src="/reactor-mark.svg" alt="" width="29" height="29"><strong>Reactor Studio</strong></a>
+    <span class="course">Fabrication lab</span>
+    <a class="back" href="/">Lab home <span aria-hidden="true">↗</span></a>
+  </div></header>
+  <main id="main" class="shell">
+    <div class="topline"><p class="eyebrow">Manufacturing demonstrations</p>
+      <nav class="device-tabs" aria-label="Choose a reactor">
+        <a id="demo-device-distek" href="/reactors/distek">Distek BIOne 1250</a>
+        <a id="demo-device-cytiva" href="/reactors/cytiva">Cytiva XDR-10</a>
+      </nav>
+    </div>
+    <div class="heading"><h1 id="demo-title">Manufacturing demonstration</h1><p id="demo-intro"></p></div>
+    <noscript><p>Enable JavaScript to play the demonstration.</p></noscript>
+    <nav class="course-views" aria-label="Device activities">
+      <a id="lesson-demo-link" href="/reactors/distek">Demonstration</a>
+      <a id="lesson-path-link" href="/reactors/distek/lessons">Lessons</a>
+    </nav>
+    <details id="process-intro" class="intro-film card" hidden>
+      <summary><span>Introduction video</span><strong id="intro-title"></strong></summary>
+      <div class="film-body">
+        <video id="intro-video" controls playsinline preload="none" aria-labelledby="intro-title">
+          <track id="intro-captions" kind="captions" srclang="en" label="English" default>
+        </video>
+        <div class="film-reading">
+          <nav id="intro-chapters" aria-label="Video chapters" hidden><h2>Chapters</h2><ol></ol></nav>
+          <details id="intro-transcript" hidden>
+            <summary>Transcript and sources</summary>
+            <div id="intro-passages"></div>
+            <h3>Sources</h3><ul id="intro-sources"></ul>
+          </details>
+          <button type="button" class="soft" id="intro-check-open" aria-expanded="false" aria-controls="intro-checkin" hidden>Answer the guide’s questions</button>
+          <p id="intro-status" role="status" hidden></p>
+        </div>
+      </div>
+      <section id="intro-checkin" aria-labelledby="intro-check-title" hidden>
+        <h2 id="intro-check-title" tabindex="-1">Two questions from your guide</h2>
+        <form id="intro-check-form">
+          <p>I’ll use your answers to choose how much help to offer in the first lesson.</p>
+          <button type="button" class="soft" id="intro-check-listen" aria-pressed="false">Hear the questions</button>
+          <span id="intro-check-audio-status" role="status"></span>
+          <audio id="intro-check-audio" preload="none"></audio>
+          <div id="intro-check-questions"></div>
+          <div class="check-actions">
+            <button type="submit" class="primary" id="intro-check-submit">Use my answers</button>
+            <a id="intro-check-skip">Skip to the first lesson</a>
+          </div>
+        </form>
+        <div id="intro-check-result" hidden>
+          <p id="intro-check-feedback"></p>
+          <ul id="intro-check-focus" hidden></ul>
+          <div class="check-actions">
+            <a id="intro-check-continue" class="primary">Start the first lesson</a>
+            <button type="button" class="soft" id="intro-check-retry">Try the questions again</button>
+          </div>
+        </div>
+      </section>
+    </details>
+    <section id="device-lessons" aria-label="Device lessons" hidden>
+      <header class="course-picker">
+        <div><p class="eyebrow" id="lesson-device"></p><h2>Learning path</h2><p id="lesson-progress"></p></div>
+        <div><label for="lesson-select">Choose a lesson</label><select id="lesson-select"></select></div>
+      </header>
+      <details id="lesson-outline"><summary>Course outline · Novice to advanced</summary><div></div></details>
+      <div class="lesson-columns">
+        <section class="card lesson-brief" aria-labelledby="lesson-title">
+          <p id="lesson-level" class="kicker"></p><h2 id="lesson-title" tabindex="-1"></h2>
+          <p id="lesson-objective"></p>
+          <button type="button" class="soft" id="lesson-procedure-toggle" aria-controls="lesson-brief lesson-steps" aria-expanded="false" hidden>Show lesson instructions</button>
+          <section id="lesson-guide" aria-labelledby="lesson-guide-heading" hidden>
+            <h3 id="lesson-guide-heading"></h3>
+            <p id="lesson-guide-task"></p>
+            <div id="lesson-guide-prompt" aria-live="polite" aria-atomic="true" hidden>
+              <p id="lesson-guide-cue"></p><p id="lesson-guide-action"></p>
+            </div>
+            <div class="lesson-guide-controls">
+              <button type="button" class="soft" id="lesson-guide-stage" aria-controls="lesson-guide-prompt" hidden>Next prompt</button>
+              <button type="button" class="soft" id="lesson-guide-toggle" aria-controls="lesson-guide-prompt">Ask for guidance</button>
+              <button type="button" class="soft" id="lesson-instructions-toggle" aria-expanded="false" aria-controls="lesson-brief lesson-steps">Show lesson instructions</button>
+            </div>
+          </section>
+          <p id="lesson-brief"></p>
+          <ol id="lesson-steps"></ol>
+          <div id="lesson-planning" hidden>
+            <label for="lesson-plan">Your question and prediction</label>
+            <textarea id="lesson-plan" rows="3" aria-describedby="lesson-plan-help"></textarea>
+            <div id="claim-planning" hidden>
+              <label for="claim-target">Collection target (U)</label>
+              <input type="number" id="claim-target" min="0.1" step="0.1">
+              <label for="claim-predicted">Which stops do you predict will reach your target?</label>
+              <select id="claim-predicted"></select>
+            </div>
+            <small id="lesson-plan-help"></small>
+          </div>
+          <a id="lesson-workbench" href="#demo-bench">Open the workbench ↓</a>
+        </section>
+        <section class="card lesson-response" aria-labelledby="lesson-check-heading">
+          <h2 id="lesson-check-heading">Check your work</h2>
+          <p id="lesson-question"></p><div id="lesson-input"></div>
+          <fieldset id="claim-comparison" hidden>
+            <legend>Build your explanation</legend>
+            <p>Use the Collected readings from your two sampled stops. Enter each amount to one decimal place.</p>
+            <div class="claim-readings">
+              <div><label for="claim-earlyU">Earlier stop (U)</label><input type="number" id="claim-earlyU" min="0" step="0.1"></div>
+              <div><label for="claim-lateU">Later stop (U)</label><input type="number" id="claim-lateU" min="0" step="0.1"></div>
+            </div>
+            <label for="claim-stop">Which stop would you choose?</label>
+            <select id="claim-stop"><option value="">Choose a stop</option><option value="early">Earlier stop</option><option value="late">Later stop</option></select>
+            <label for="claim-observed">Which stops actually reached your target?</label>
+            <select id="claim-observed"></select>
+            <label for="claim-verdict">How do those results compare with your prediction?</label>
+            <select id="claim-verdict"><option value="">Choose a conclusion</option><option value="supports">They support my prediction</option><option value="contradicts">They contradict my prediction</option></select>
+          </fieldset>
+          <label id="lesson-note-label" for="lesson-note">Lab note (optional)</label>
+          <textarea id="lesson-note" rows="2"></textarea>
+          <div class="lesson-buttons"><button type="button" id="lesson-check" class="primary">Check my work</button>
+            <button type="button" id="lesson-next" class="soft" hidden>Next lesson →</button></div>
+          <p id="lesson-feedback" role="status"></p>
+          <p id="claim-explanation" hidden></p>
+          <section id="lesson-coach" aria-label="Lesson guide" hidden>
+            <p id="coach-message" role="status" tabindex="-1"></p>
+            <p id="coach-hint" role="status" tabindex="-1" hidden></p>
+            <div class="lesson-guide-controls">
+              <button type="button" class="soft" id="coach-ask" aria-controls="coach-hint">Ask for a hint</button>
+              <button type="button" class="soft" id="coach-lead" hidden>Let me try</button>
+            </div>
+            <form id="coach-explain" hidden>
+              <fieldset>
+                <legend>Explain your observation (optional)</legend>
+                <p id="coach-explain-prompt"></p>
+                <label for="coach-evidence">Which saved observation supports your explanation?</label>
+                <select id="coach-evidence" required></select>
+                <p id="coach-reading"></p>
+                <label for="coach-meaning">What does that observation tell you?</label>
+                <select id="coach-meaning" required></select>
+                <p id="coach-interpretation"></p>
+                <button type="submit" class="secondary" id="coach-explain-submit">Check my explanation</button>
+                <p id="coach-explain-feedback" role="status"></p>
+              </fieldset>
+            </form>
+          </section>
+          <div id="lesson-extension" hidden><h3>Try your own idea</h3><p></p></div>
+        </section>
+      </div>
+      <section class="card lesson-records" aria-labelledby="lesson-evidence-heading">
+        <h2 id="lesson-evidence-heading">Saved observations</h2><p id="lesson-empty">Use the workbench to capture a reading for this lesson.</p>
+        <div class="lesson-table-wrap" tabindex="0" role="region" aria-label="Recorded workbench evidence" hidden>
+          <table id="lesson-evidence"><thead><tr><th>Run</th><th>Progress</th><th>In vessel</th><th>Collected</th><th>Medium added</th><th>Vessel concentration</th><th>Sample</th><th><span class="sr">Actions</span></th></tr></thead><tbody></tbody></table>
+        </div>
+        <small id="lesson-storage"></small>
+      </section>
+    </section>
+    <section id="manufacturing-guide" class="voice-guide card" aria-labelledby="guide-heading" hidden>
+      <div class="guide-heading"><h2 id="guide-heading">Voice guide</h2><div class="guide-controls">
+        <button type="button" class="primary" id="guide-toggle" aria-pressed="false">Start guided run</button>
+        <button type="button" class="soft" id="guide-listen" hidden>Replay voice</button>
+      </div></div>
+      <p id="guide-caption">Follow the protein from the cells to the harvest receiver. The guided run pauses for you to sample and decide.</p>
+      <p id="guide-status" role="status" hidden></p>
+      <div class="guide-actions">
+        <button type="button" class="secondary" id="guide-sample" hidden>Take sample</button>
+        <button type="button" class="secondary" id="guide-harvest" hidden>Harvest batch</button>
+        <button type="button" class="soft" id="guide-continue" hidden>Continue run</button>
+      </div>
+      <details id="guide-transcript"><summary>Read transcript</summary><dl></dl></details>
+      <audio id="guide-audio" preload="none"></audio>
+    </section>
+    <div id="lesson-tools" class="lesson-tools" hidden>
+      <div><strong id="lesson-current"></strong><p id="lesson-capture-status" role="status"></p></div>
+      <div class="lesson-buttons"><button type="button" class="secondary" id="lesson-capture">Capture observation</button><a id="lesson-return" href="#device-lessons">Return to lesson ↑</a></div>
+    </div>
+    <div class="bench" id="demo-bench" tabindex="-1">
+      <div class="left">
+        <section class="card vessel-card" aria-labelledby="vessel-heading">
+          <div class="card-head"><div><div class="kicker" id="demo-mode"></div><h2 id="vessel-heading"></h2></div>
+            <button type="button" id="demo-play" class="primary"><span id="demo-play-icon" aria-hidden="true">▶</span> <span id="demo-play-text">Play run</span></button>
+          </div>
+          <div class="scene-frame"><canvas id="demo-viewport" tabindex="0" aria-label="Interactive schematic of the reactor. Use the arrow keys to rotate."></canvas><div class="view-tools" role="group" aria-label="Vessel view controls"><button type="button" id="orbit-left" aria-label="Rotate vessel left" title="Rotate left">↶</button><button type="button" id="orbit-right" aria-label="Rotate vessel right" title="Rotate right">↷</button><button type="button" id="view-reset" aria-label="Reset vessel view" title="Reset view">⌖</button></div><div class="scene-stamp">Process schematic</div></div>
+          <ol id="demo-flow" class="flow" aria-label="Material path"></ol>
+          <p id="cell-return" hidden><span aria-hidden="true">↩</span> Cell-rich liquid returns from the filter to the reactor bag.</p>
+        </section>
+        <section class="card transport" aria-label="Demonstration playback">
+          <div class="stage-line"><span class="kicker">Current stage</span><span class="stage-progress" id="demo-clock"></span></div>
+          <h2 id="demo-phase"></h2><p id="demo-phase-description" class="phase-description"></p>
+          <label class="sr" for="demo-progress">Run progress</label>
+          <input type="range" id="demo-progress" min="0" max="100" step="1" value="0">
+          <div class="timeline-labels"><span>Start</span><span id="end-label">End of run</span></div>
+          <div class="play-controls">
+            <button type="button" id="demo-next" class="soft">Next stage</button>
+            <button type="button" id="demo-restart" class="plain">Restart</button>
+            <label class="speed"><span class="sr">Playback speed</span><select id="demo-speed"><option value="1">1× speed</option><option value="2">2× speed</option><option value="4">4× speed</option></select></label>
+          </div>
+        </section>
+      </div>
+      <div class="right">
+        <section class="card metrics" aria-labelledby="inventory-heading">
+          <div class="card-head"><h2 id="inventory-heading">Product inventory</h2><span class="synthetic">Simulated</span></div>
+          <div class="inventory-body">
+            <div class="readouts"><div class="readout"><span><i class="dot vessel-dot"></i>In vessel</span><strong id="demo-product-in-vessel">0 U</strong></div><div class="readout"><span><i class="dot harvest-dot"></i>Collected</span><strong id="demo-collected">0 U</strong></div></div>
+            <div class="plot"><canvas id="demo-trace" role="img" aria-label="Product in the vessel and collected product by run progress"></canvas></div>
+            <p class="plot-note">U represents illustrative product units.</p>
+            <dl class="instruments"><div><dt>Vessel liquid</dt><dd id="demo-vessel-volume"></dd></div><div><dt>Medium added</dt><dd id="demo-feed-volume"></dd></div><div><dt>Collected liquid</dt><dd id="demo-collected-volume"></dd></div><div><dt>Vessel product concentration</dt><dd id="demo-concentration"></dd></div></dl>
+          </div>
+        </section>
+        <section class="card investigation" aria-labelledby="decision-heading">
+          <div class="kicker">Operator decision</div><h2 id="decision-heading"></h2><p id="demo-question"></p>
+          <div class="decision-actions"><button type="button" class="secondary" id="demo-sample">Take sample</button><button type="button" class="soft" id="demo-harvest"></button></div>
+          <div id="demo-assay" class="assay" role="status"></div>
+          <details id="demo-samples" hidden><summary>Sample history</summary><div class="sample-scroll"><table><thead><tr><th scope="col">Run</th><th scope="col">Sample from</th><th scope="col" id="sample-product-heading">Protein (U/L)</th><th scope="col" id="sample-volume-heading">Liquid (L)</th></tr></thead><tbody></tbody></table></div></details>
+        </section>
+      </div>
+    </div>
+    <section id="demo-outcome" class="outcome" aria-labelledby="outcome-heading" hidden>
+      <div><div class="kicker">Run complete</div><h2 id="outcome-heading"></h2><p id="outcome-copy"></p></div>
+      <button class="secondary" type="button" id="outcome-replay">Run again</button>
+    </section>
+    <details class="sources card" id="demo-sources"><summary>Process notes and sources</summary><div class="sources-body">
+      <dl class="process-facts"><div><dt>Inputs</dt><dd id="demo-inputs"></dd></div><div><dt>Where the product goes</dt><dd id="demo-destination"></dd></div></dl>
+      <div><p id="demo-evidence"></p><ul id="demo-source-list"></ul></div>
+    </div></details>
+    <p class="model-note">Teaching simulation. Run progress is normalized and the product readings are synthetic.</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f4ed">
+  <meta name="description" content="Reactor Studio water commissioning lab. Design an instrument in 3D, predict its response and test it with an independent reference.">
+  <title>Water lab · Reactor Studio</title>
+  <link rel="icon" href="/reactor-mark.svg">
+  <link rel="stylesheet" href="/water-lab.css">
+  <script type="module" src="/water-lab.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to workspace</a>
+<header class="mast">
+  <div class="mast-inner">
+    <div class="brand"><img src="/reactor-mark.svg" alt="" width="30" height="30"><strong>Reactor Studio</strong></div>
+    <span class="mast-divider"></span><span class="course-name">Fabrication lab</span>
+    <nav aria-label="Studio navigation"><button id="nav-projects" class="mast-action" hidden>My projects</button><button id="nav-notebook" class="mast-action" hidden>Notebook</button><button id="nav-account" class="user-chip" hidden>Account</button></nav>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  <div class="page-head">
+    <div><div class="breadcrumb"><span>Studio</span><span aria-hidden="true">/</span><span id="crumb">Lab overview</span></div><h1 id="page-title">Explore the bioreactor lab</h1><p id="page-subtitle">Follow a product through a reactor, then build and test your own instrument in the water lab.</p></div>
+    <div class="head-actions"><span id="trial-badge" class="status-pill" hidden><i></i>Simulated water trial</span><button type="button" id="save-project" class="btn secondary" hidden>Save design</button></div>
+  </div>
+  <section class="demo-intro" id="manufacturing-intro" aria-labelledby="manufacturing-heading">
+    <h2 id="manufacturing-heading">Manufacturing demonstrations and lessons</h2>
+    <div class="demo-links">
+      <div class="demo-entry">
+        <a class="demo-overview" href="/reactors/distek"><span class="demo-device">Distek BIOne 1250 · 2 L glass</span><strong>Make a reference protein</strong><span>Follow one fed-batch run from feed to harvest.</span><b aria-hidden="true">↗</b></a>
+        <a class="demo-lessons" href="/reactors/distek/lessons">Distek lessons <span>Novice to advanced</span></a>
+      </div>
+      <div class="demo-entry">
+        <a class="demo-overview" href="/reactors/cytiva"><span class="demo-device">Cytiva Xcellerex XDR-10 · 10 L bag system</span><strong>Collect a monoclonal antibody</strong><span>Track the product leaving a perfusion reactor.</span><b aria-hidden="true">↗</b></a>
+        <a class="demo-lessons" href="/reactors/cytiva/lessons">Cytiva lessons <span>Novice to advanced</span></a>
+      </div>
+    </div>
+  </section>
+  <section class="orientation" id="orientation" aria-labelledby="orientation-title" hidden>
+    <div class="orientation-heading">
+      <span class="audio-mark" aria-hidden="true">♫</span>
+      <div><h2 id="orientation-title">Lab orientation</h2><span class="hint" id="orientation-status" role="status" aria-live="polite">Recorded introduction</span></div>
+    </div>
+    <div class="orientation-controls" role="group" aria-label="Orientation audio">
+      <button type="button" class="btn secondary small" id="orientation-play" aria-label="Play orientation">▷ Play</button>
+      <button type="button" class="text-button" id="orientation-restart">Replay</button>
+      <button type="button" class="text-button" id="orientation-mute" aria-pressed="false">Mute</button>
+    </div>
+    <details id="orientation-transcript">
+      <summary>Transcript</summary>
+      <p>Welcome to Reactor Studio. This is your water lab.
+        Start with one question you want your instrument to answer.
+        On the workbench, rotate the vessel and decide where to place your camera or temperature probe.
+        Open Program to build your first rule with blocks or code.
+        Then open Experiment. Before you run the trial, write down what you expect to see.
+        Play it back, pause on a frame, and compare your reading with the independent reference.
+        What surprised you?
+        The guide can help you turn that observation into your next test.</p>
+    </details>
+    <output id="orientation-caption" aria-live="off" hidden></output>
+    <audio id="orientation-audio" preload="none" src="/water-welcome.mp3?v=heart-1">
+      <track kind="captions" src="/water-welcome.vtt?v=heart-1" srclang="en" label="English">
+    </audio>
+  </section>
+  <div id="notice" role="status" aria-live="polite" hidden></div>
+  <section id="catalog" class="sheet catalog" hidden aria-labelledby="catalog-title"><div class="sheet-top"><h2 id="catalog-title">My projects</h2><button id="refresh-catalog" class="btn small secondary">Refresh</button></div><div id="catalog-content" class="catalog-interior"></div></section>
+  <div id="workspace" class="workspace">
+    <div class="primary">
+      <section class="sheet viewer" aria-labelledby="workbench-title">
+        <div class="sheet-top viewer-top"><div class="panel-label"><span class="cube-icon" aria-hidden="true">◇</span><h2 id="workbench-title">3D workbench</h2></div><span id="profile-name" class="profile-label">Distek BIOne · 2 L</span></div>
+        <div class="scene-wrap">
+          <canvas id="scene" tabindex="0" aria-label="Interactive reactor assembly. Drag to orbit or use the view controls."></canvas>
+          <div class="scene-overlay"><span class="scene-tag" id="scene-tag">Assembly view</span><div class="scene-tools" aria-label="Camera controls"><button id="orbit-left" type="button" aria-label="Orbit left" title="Orbit left">↶</button><button id="orbit-right" type="button" aria-label="Orbit right" title="Orbit right">↷</button><button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in">+</button><button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out">−</button><button id="view-reset" type="button" aria-label="Reset viewpoint" title="Reset viewpoint">⌖</button></div></div>
+        </div>
+        <div class="viewer-meta"><span><span class="status-dot"></span><span id="view-description">Water · external camera</span></span><div class="viewer-actions"><button class="btn secondary small" id="quick-replay" type="button" hidden>▷ Replay</button><button class="text-button" id="profile-info" type="button">Model details <span aria-hidden="true">↗</span></button></div></div>
+      </section>
+      <section id="preview-info" class="sheet preview-info"><div><div class="panel-label"><span class="section-symbol" aria-hidden="true">⌁</span><h2>Choose what you build</h2></div><p>Start with a camera level sensor or a water-temperature controller. Use visual blocks or write your own rule.</p></div><div class="preview-items"><span>Distek BIOne</span><span>Cytiva XDR-10</span><span>Original design</span></div></section>
+      <section id="design-panel" class="sheet" hidden aria-label="Student design">
+        <div class="design-tabs" role="tablist" aria-label="Experiment tools"><button id="tab-program" role="tab" aria-selected="true" aria-controls="program">Program</button><button id="tab-assembly" role="tab" aria-selected="false" aria-controls="assembly">Assembly</button><button id="tab-experiment" role="tab" aria-selected="false" aria-controls="experiment">Experiment</button></div>
+        <div class="tab-pane" role="tabpanel" id="program" aria-labelledby="tab-program">
+          <div class="editor-head"><label class="field compact">My instrument<select id="instrument" data-field="instrument"><option value="camera">Camera level sensor</option><option value="temperature">Temperature controller</option></select></label><div class="segmented" aria-label="Program editor"><button type="button" id="blocks-mode" aria-pressed="true">Blocks</button><button type="button" id="code-mode" aria-pressed="false">Code</button></div></div>
+          <div id="blocks-editor">
+            <div id="camera-blocks"><div class="camera-graph" aria-label="Camera signal path"><div class="region-stack"><span class="signal region-a"><i class="camera-icon" aria-hidden="true"></i>Region A</span><span class="signal region-b" id="region-b-label" hidden><i class="camera-icon" aria-hidden="true"></i>Region B</span></div><span class="graph-connector" aria-hidden="true"></span><span class="signal output-node" id="signal-output">Height</span></div>
+              <div class="fields-grid"><label class="field">Feature<select id="feature" data-field="feature"><option value="edge">Strongest edge</option><option value="bright">Brightest row</option></select></label><label class="field">Region A · horizontal position<input id="regionA" data-field="regionA" type="number" min="0.05" max="0.95" step="0.01"></label></div>
+              <label class="check"><input id="enable-b" type="checkbox"> Compare a second region</label>
+              <div class="fields-grid" id="b-fields" hidden><label class="field">Region B · horizontal position<input id="regionB" data-field="regionB" type="number" min="0.05" max="0.95" step="0.01"></label><label class="field">Region B feature<select data-field="featureB" id="feature-b"><option value="">Same as Region A</option><option value="edge">Strongest edge</option><option value="bright">Brightest row</option></select></label><label class="check"><input id="enable-warning" type="checkbox"> Enable difference warning</label><label id="threshold-field" class="field">Warning above difference (mm)<input id="threshold-mm" data-field="threshold_mm" type="number" min="0" max="100" step="0.1"></label></div>
+            </div>
+            <div id="heater-blocks" hidden><div class="signal-path"><span class="signal">Thermometer</span><span aria-hidden="true">→</span><span class="signal">Thermostat</span><span aria-hidden="true">→</span><span class="signal">Heater</span></div><div class="fields-grid"><label class="field">Target (°C)<input id="target" data-field="target_C" type="number" min="15" max="50" step="0.1"></label><label class="field">Half-band (°C)<input id="band" data-field="band_C" type="number" min="0.05" max="5" step="0.05"></label></div></div>
+          </div>
+          <div id="code-editor" hidden><label class="field">Instrument program<textarea id="code-src" data-field="code" rows="5" maxlength="1024" spellcheck="false"></textarea></label><p class="hint" id="code-help"></p></div>
+          <div class="program-foot"><span id="reference-instrument" class="hint"></span><button class="btn secondary small" data-tab-to="experiment" type="button">Set up trial →</button></div>
+        </div>
+        <div class="tab-pane" role="tabpanel" id="assembly" aria-labelledby="tab-assembly" hidden>
+          <div class="fields-grid"><label class="field">Initial water fill (L)<input id="fill" type="number" data-field="fill_L" step="0.01"></label><label class="field">Camera height offset (mm)<input id="pose" type="number" data-field="cameraHeight_mm" min="-150" max="300" step="0.5"></label><label class="field">Lamp position (0–100)<input id="lamp" type="number" data-field="lamp" min="0" max="100" step="1"></label></div>
+          <fieldset id="vessel-geometry"><legend id="geometry-title">Vessel geometry</legend><div class="fields-grid"><label class="field">Vessel diameter (mm)<input id="vessel-diameter" type="number" data-field="vesselDiameter_mm" min="50" max="350" step="0.1"></label><label class="field">Vessel height (mm)<input id="vessel-height" type="number" data-field="vesselHeight_mm" min="80" max="500" step="1"></label></div><div id="blank-assembly" hidden><p class="hint-block">Install and connect components</p><div id="ports" class="check-grid"></div></div></fieldset>
+          <details open><summary>Fabricate removable mount</summary><div class="fields-grid"><label class="field">Sheet thickness (mm)<input data-mount="stock_mm" type="number" min="1" max="20" step="0.05"></label><label class="field">Drawn slot width (mm)<input data-mount="slot_mm" type="number" min="1" max="20" step="0.05"></label><label class="field">Cut kerf (mm)<input data-mount="kerf_mm" type="number" min="0" max="2" step="0.01"></label><label class="field">Removal clearance (mm)<input data-mount="clearance_mm" type="number" min="-20" max="100" step="0.1"></label></div><p id="fit-output" class="inline-result"></p></details>
+          <details><summary>Two-point camera calibration</summary><div class="fields-grid"><label class="field">Mark 1 · pixel row<input data-cal="row1" type="number" min="0" max="95" step="1"></label><label class="field">Mark 1 · height (mm)<input data-cal="height1_mm" type="number" step="0.1"></label><label class="field">Mark 2 · pixel row<input data-cal="row2" type="number" min="0" max="95" step="1"></label><label class="field">Mark 2 · height (mm)<input data-cal="height2_mm" type="number" step="0.1"></label></div></details>
+        </div>
+        <div class="tab-pane" role="tabpanel" id="experiment" aria-labelledby="tab-experiment" hidden>
+          <div class="fields-grid"><label class="field">Trial type<select id="trial-mode"><option value="practice">Practice with my settings</option><option value="blind">Unfamiliar test</option></select></label><label class="field">Intervention<select id="intervention"><option value="">None</option><option value="lamp">Move lamp</option><option value="fill">Change fill</option><option value="service">Service instrument</option></select></label></div>
+          <div id="intervention-fields" class="fields-grid" hidden><label class="field">Event time (s)<input id="event-time" type="number" min="1" max="24" value="12"></label><label class="field" id="event-value-field"><span id="event-value-label">New lamp position</span><input id="event-value" type="number" step="any" value="75"></label></div>
+          <label class="field" id="practice-condition-field">Practice condition<select id="practice-condition"><option value="normal">Nominal commissioning</option><option value="fill">Changing fill</option><option value="lamp">Shared optical reflection</option><option value="glare">Local glare</option><option value="occluded">Occluded window</option><option value="drift">Instrument drift</option><option value="probe-fault">Thermometer fault</option></select></label><label class="field">Your prediction<textarea id="prediction" maxlength="2000" rows="2" placeholder="What will change, and which observation would challenge your prediction?"></textarea></label>
+          <div class="program-foot"><span class="hint">Your prediction is recorded before the run.</span><button id="run-trial" class="btn primary-btn" type="button">▶ Run trial</button></div>
+        </div>
+      </section>
+    </div>
+    <aside id="aside" class="secondary-column">
+      <section class="sheet auth-panel" id="auth-panel"><div class="sheet-body"><div class="panel-label"><span class="status-dot"></span><span class="overline">Class workspace</span></div><h2 id="auth-title">Join the lab</h2><p class="muted" id="auth-intro">Create a class account to save your designs and replay your trials.</p><div class="segmented auth-modes"><button id="enroll-select" aria-pressed="true">Join class</button><button id="login-select" aria-pressed="false">Sign in</button></div>
+        <form id="auth-form"><label class="field">Username<input id="username" autocomplete="username" minlength="2" maxlength="64" required></label><label class="field">Password<input id="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><div id="enroll-fields"><label class="field">Role<select id="role"><option value="student">Student</option><option value="instructor">Instructor</option></select></label><label class="field">Class code<input id="class-code" value="LAB" autocomplete="off" required></label></div><p role="status" id="auth-message" class="form-message"></p><button class="btn primary-btn full" type="submit" id="auth-submit">Join classroom <span>→</span></button></form>
+      </div></section>
+      <section id="camera-card" class="sheet" hidden><div class="sheet-top"><div class="panel-label"><span class="camera-icon" aria-hidden="true"></span><h2>Camera view</h2></div><span class="micro" id="camera-state">No frame</span></div>
+        <div class="camera-area"><canvas id="feed" width="384" height="222" role="img" aria-label="Camera feed. A table of measurements follows."></canvas><div id="camera-empty">Run a trial to capture a frame.</div></div>
+        <label class="check overlay-check"><input type="checkbox" id="overlay" checked> Show detector marks</label><dl class="meters"><div><dt><i class="mark-a"></i>Region A</dt><dd id="reading-a">—</dd></div><div id="reading-b-row" hidden><dt><i class="mark-b"></i>Region B</dt><dd id="reading-b">—</dd></div><div><dt>Sight glass</dt><dd id="reading-ref">Sealed</dd></div><div><dt>Warning</dt><dd id="reading-warn">—</dd></div></dl><div class="card-foot"><button id="reveal-reference" class="btn secondary small" disabled>Reveal reference</button><span id="frame-clock" class="micro">—</span></div></section>
+      <section class="sheet guide-card" id="guide-card" hidden><div class="sheet-top"><div class="panel-label"><span class="guide-mark" aria-hidden="true">✧</span><h2>AI guide</h2></div><span class="micro" id="guide-provider">Local guide</span></div><div class="sheet-body"><div id="guide-log" aria-live="polite"></div><form id="guide-form"><label class="field">Notebook entry<select id="guide-kind"><option value="question">Ask a question</option><option value="plan">Propose a test</option><option value="observation">Record an observation</option><option value="explanation">Explain evidence</option><option value="priorIdea">Record my own idea</option><option value="idea">Request a new idea</option></select></label><div class="message-field"><input id="guide-input" required maxlength="1200" aria-label="Message for the guide" placeholder="What do you want to investigate?"><button type="submit" aria-label="Send to guide" title="Send">↑</button></div></form></div></section>
+    </aside>
+  </div>
+  <section class="sheet replay-card" id="replay-card" hidden><div class="sheet-top"><div class="panel-label"><span class="section-symbol" aria-hidden="true">⌁</span><h2>Trial replay</h2></div><span class="micro" id="replay-info"></span></div>
+    <div class="sheet-body"><div class="replay-controls"><button class="btn secondary small" id="play">▷ Play</button><input type="range" id="scrub" min="0" max="0" value="0" aria-label="Replay frame"><output id="clock">0 s</output></div><div class="trace-grid"><div><canvas id="trace" width="680" height="145" role="img" aria-label="Probe temperature trace and highlighted replay position"></canvas><label class="field trace-key">Trace<select id="trace-kind"><option value="temperature">Measured temperature (°C)</option><option value="power">Applied heater power (W)</option></select></label></div><dl class="meters trace-meters"><div><dt>Thermometer</dt><dd id="reading-temp">—</dd></div><div><dt>Heater duty</dt><dd id="reading-duty">—</dd></div><div><dt>Applied power</dt><dd id="reading-power">—</dd></div></dl></div>
+    <details><summary>Inspect selected frame and events</summary><div id="evidence-table"></div></details>
+    <p class="muted-copy" id="recorded-prediction"></p><div id="review-tools" hidden><p class="muted-copy" id="review-label"></p><button class="btn secondary small" id="review-action">Review details</button></div><form id="submit-form"><label class="field">Explain your evidence<textarea id="explanation" required maxlength="3000" rows="2" placeholder="Which measurement supports your explanation? What is still uncertain?"></textarea></label><div class="program-foot"><span id="submission-hint" class="hint">Submit a frozen copy for instructor review.</span><button class="btn primary-btn" id="submit-trial" type="submit">Submit trial →</button></div></form></div>
+  </section>
+</main>
+<dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-top"><h2 id="dialog-title"></h2><button class="icon-btn" id="dialog-close" aria-label="Close dialog">×</button></div><div id="dialog-content"></div></dialog>
+<noscript>This browser lab needs JavaScript for its 3D view and simulation controls.</noscript>
+</body></html>

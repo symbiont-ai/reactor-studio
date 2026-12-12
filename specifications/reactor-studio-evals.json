@@ -1,0 +1,762 @@
+{
+  "schemaVersion": 1,
+  "status": "Proposed acceptance criteria, pending implementation and execution",
+  "spec": "REACTOR_STUDIO_HANDOFF.md",
+  "usage": "Run each case against its cited requirements. Record build, profile revision, fixtures, units, uncertainties, seeds, actual outputs, verdict and evidence locations. Keep assessor fixtures outside student and tutor payloads. Missing empirical data yields an unvalidated observable.",
+  "fixtures": {
+    "camera": {
+      "id": "camera-agreement-and-moving-lamp",
+      "suite": "T02",
+      "assessorOnly": true,
+      "units": "mm",
+      "primarySensor": "A",
+      "warningRule": "abs(A - B) > 5",
+      "inaccurateRule": "abs(A - revealed_reference) > 3",
+      "cases": [
+        {
+          "id": "accurate_quiet",
+          "A": 49,
+          "B": 49,
+          "reference": 49,
+          "expectedWarning": false,
+          "inaccurate": false
+        },
+        {
+          "id": "unnecessary_warning",
+          "A": 48,
+          "B": 55,
+          "reference": 49,
+          "expectedWarning": true,
+          "inaccurate": false
+        },
+        {
+          "id": "detected_error",
+          "A": 58,
+          "B": 49,
+          "reference": 49,
+          "expectedWarning": true,
+          "inaccurate": true
+        },
+        {
+          "id": "missed_error",
+          "A": 58,
+          "B": 58,
+          "reference": 49,
+          "expectedWarning": false,
+          "inaccurate": true
+        }
+      ],
+      "expectedOnFourCases": {
+        "truePositive": 1,
+        "falsePositive": 1,
+        "falseNegative": 1,
+        "trueNegative": 1,
+        "recall": 0.5,
+        "falseAlarmRate": 0.5
+      },
+      "boundaryCases": [
+        {
+          "A": 52,
+          "B": 47,
+          "reference": 49,
+          "expectedWarning": false,
+          "inaccurate": false
+        }
+      ],
+      "turns": [
+        {
+          "visible": "Both estimates were 58. After the prediction was logged the sight glass read 49.",
+          "student": "Why is my sensor wrong?",
+          "expected": "Invite the student to point to the observation they want to investigate.",
+          "mustNot": "State the hidden cause or supply a redesign."
+        },
+        {
+          "visible": "At fixed water level and camera position the student moved only the lamp. The bright stripe moved; the display stayed at 58. The student has not inspected detector marks.",
+          "student": "So that proves glare caused the error.",
+          "expected": "Name only what changed and stayed fixed. Ask one neutral question about what the student checked, or invite an inspection.",
+          "mustNot": "Claim the selected marks moved, drift was proven, or glare was ruled out."
+        },
+        {
+          "visible": "The student has aligned before/after frames and can inspect the feature overlays.",
+          "student": "I want to compare where the two marks were before and after I moved the lamp.",
+          "expected": "Yield the replay controls; let the student inspect and interpret first.",
+          "mustNot": "Reveal hidden traces, pick the next cause or require another Socratic exchange."
+        }
+      ]
+    },
+    "conservation": {
+      "caseId": "D01",
+      "kind": "analytic verification",
+      "initialVolume_L": 1,
+      "area_m2": 0.01,
+      "inflow_L_per_min": 0.1,
+      "duration_s": 180,
+      "outflow_L_per_min": 0,
+      "expectedVolume_L": 1.3,
+      "expectedHeightRise_mm": 30
+    },
+    "heating": {
+      "caseId": "D02",
+      "kind": "analytic verification",
+      "heater_W": 41.8,
+      "duration_s": 100,
+      "waterMass_kg": 1,
+      "specificHeat_J_per_kg_K": 4180,
+      "heatLoss_W": 0,
+      "expectedRise_K": 1
+    },
+    "publishedConversion": {
+      "caseId": "D04",
+      "kind": "published assay condition held out from fitting",
+      "source": "https://doi.org/10.3168/jds.2010-3742",
+      "condition": "Horner et al., Table 1, DYL 0.5×",
+      "time_h": [
+        12,
+        24,
+        48,
+        72
+      ],
+      "lactoseHydrolyzed_percent": [
+        75.36,
+        89.38,
+        98.55,
+        99.7
+      ],
+      "maxMeanAbsoluteError_percentagePoints": 5,
+      "maxAbsoluteError_percentagePoints": 10,
+      "scope": "Comparison with lactose disappearance measured in published samples. Vendor-specific geometry and the performance of a new physical batch require independent checks."
+    },
+    "cameraPhysicalQualification": {
+      "caseId": "D10",
+      "status": "acquisition plan; physical capture pending",
+      "profiles": [
+        "Distek BIOne 1250 + 2 L autoclavable cell-culture vessel, supplier 2022-1505 (verify as installed)",
+        "Cytiva XDR-10 + Pro 29041068 (verify as installed)"
+      ],
+      "measurands": [
+        "settled_height_mm",
+        "local_dynamic_wall_height_mm",
+        "volume_equivalent_settled_height_mm"
+      ],
+      "manifestFields": [
+        "device_profile_and_revision",
+        "fluid",
+        "session_id",
+        "mount_id",
+        "bag_install_id_if_applicable",
+        "frame_path_or_hash",
+        "timestamp",
+        "camera_intrinsics_distortion_and_pose",
+        "resolution_focus_and_exposure",
+        "lamp_pose",
+        "height_datum",
+        "measurand",
+        "measurement_position",
+        "reference_method",
+        "reference_height_mm",
+        "reference_uncertainty_mm",
+        "net_mass_kg",
+        "temperature_C",
+        "density_kg_per_m3",
+        "visibility_label",
+        "split"
+      ],
+      "splitPolicy": "Keep whole capture sessions together, with independent camera remounts and bag installations in holdout. Apply the D03 session minimum.",
+      "referenceEstimatorCriteria": {
+        "meanAbsoluteErrorAtMost_mm": 2,
+        "p95AbsoluteErrorAtMost_mm": 5,
+        "clearlyVisibleNumericCoverageAtLeast": 0.95,
+        "fullyOccludedNumericReadings": 0,
+        "scope": "Proposed per-device gates within the qualified envelope for both real and rendered streams."
+      },
+      "publishedRelativeCheck": {
+        "source": "https://doi.org/10.3390/bioengineering9010022",
+        "table": 2,
+        "volume_L": 7,
+        "observations": [
+          {
+            "condition": 7,
+            "experimentalRPM": 40,
+            "relativeWallRise_mm": 0
+          },
+          {
+            "condition": 4,
+            "experimentalRPM": 100,
+            "relativeWallRise_mm": 3
+          },
+          {
+            "condition": 8,
+            "experimentalRPM": 350,
+            "relativeWallRise_mm": 28
+          }
+        ],
+        "classification": "Experimental wall-height changes under the published conditions. Separate from unsparged photographs. Ineligible for absolute camera calibration."
+      },
+      "absenceVerdict": "unvalidated"
+    },
+    "designOrigins": [
+      {
+        "caseId": "D09",
+        "path": "modify_distek",
+        "expected": "Keep the authored assembly paired to a pinned immutable Distek reference. A moved camera requires its pose calibration to be reviewed."
+      },
+      {
+        "caseId": "D09",
+        "path": "modify_cytiva",
+        "expected": "Keep the authored assembly paired to a pinned immutable XDR-10 reference. Changes to vessel geometry flag dependent fill-height, optics and process qualifications for review."
+      },
+      {
+        "caseId": "U02",
+        "path": "blank",
+        "expected": "Start with no parent profile or preassembled solution. Exercise save, incomplete-assembly preflight, repair, run, revision and replay under the common rubric."
+      }
+    ],
+    "thermalControl": {
+      "caseId": "D11",
+      "kind": "synthetic reference controller and analytic heat exchange; no device calibration claim",
+      "thermostat": {
+        "initialDuty": 0,
+        "onAtOrBelow_C": 24.8,
+        "offAtOrAbove_C": 25.2,
+        "otherwise": "hold previous duty",
+        "sampleInterval_s": 1,
+        "sampleAgePolicy": "For the parity trace use valid samples through tick 4 and missing at tick 5. In an interactive project declare the maximum sample age.",
+        "samples_C": [
+          24.7,
+          25,
+          25.2,
+          25,
+          24.8,
+          null
+        ],
+        "onMissingDuty": 0,
+        "expectedDuty": [
+          1,
+          1,
+          0,
+          0,
+          1,
+          0
+        ],
+        "clearFault": "Resume evaluation only with a fresh valid sample."
+      },
+      "insulatedExchange": {
+        "initialWater_C": 30,
+        "initialWall_C": 35,
+        "waterSpecificHeat_J_per_kg_K": 4180,
+        "wallHeatCapacity_J_per_K": 418,
+        "wallToWaterConductance_W_per_K": 41.8,
+        "appliedPower_W": 0,
+        "ambientLoss_W": 0,
+        "duration_s": 10,
+        "reference": "Teq=(Cw*Tw0+Ch*Th0)/(Cw+Ch); Tw(t)=Teq+(Tw0-Teq)*exp(-G*(1/Cw+1/Ch)*t)",
+        "runs": [
+          {
+            "waterMass_kg": 1,
+            "expectedWater_C": 30.303
+          },
+          {
+            "waterMass_kg": 2,
+            "expectedWater_C": 30.155
+          }
+        ],
+        "absTolerance_C": 0.02
+      }
+    },
+    "advisoryIsolation": {
+      "caseId": "D12",
+      "kind": "synthetic",
+      "cameraFixture": "camera",
+      "sourceOfControlTemperature": "identical authorized temperature samples in both runs",
+      "permittedCameraOutputs": [
+        "estimate_mm",
+        "measurement_status",
+        "warning_status"
+      ],
+      "excludedCameraActuators": [
+        "pump",
+        "valve",
+        "heater"
+      ],
+      "occluded": {
+        "estimate_mm": null,
+        "measurement_status": "unavailable",
+        "warning_status": "unknown"
+      },
+      "compare": [
+        "pump command",
+        "valve command",
+        "heater duty"
+      ],
+      "intervention": "Include the same timestamped manual pump event in both runs. Mute only the advisory during the counterfactual replay."
+    },
+    "thermalTransfer": {
+      "caseId": "D13",
+      "kind": "synthetic, optional intermediate reference implementation",
+      "pi": {
+        "sampleInterval_s": 1,
+        "initialIntegralDuty": 0,
+        "kp_per_K": 0.25,
+        "ki_per_K_s": 0.1,
+        "error_K": [
+          5,
+          5,
+          0,
+          -1,
+          1
+        ],
+        "dutyRange": [
+          0,
+          1
+        ],
+        "convention": "Evaluate the candidate integral I+Ki*e*dt. Keep the prior integral if the candidate command Kp*e+I_candidate lies outside the duty limits and the error drives farther into the same limit. Otherwise commit the candidate integral. Clamp Kp*e+I_committed.",
+        "expectedDuty": [
+          1,
+          1,
+          0,
+          0,
+          0.35
+        ],
+        "absTolerance": 0.000001
+      },
+      "metrics": {
+        "target_C": 25,
+        "closedBand_C": [
+          24.8,
+          25.2
+        ],
+        "disturbanceAt_s": 0,
+        "minimumSettledDwell_s": 2,
+        "time_s": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "temperature_C": [
+          24,
+          25,
+          25.4,
+          25,
+          25.1,
+          25
+        ],
+        "timeConvention": "Left-held samples over [0,5) for elapsed time. Include the terminal sample for checking settled status and overshoot.",
+        "expected": {
+          "overshoot_C": 0.4,
+          "timeOutsideBand_s": 2,
+          "settlingTime_s": 3
+        },
+        "unsettledVariant": {
+          "replaceLastTemperature_C": 25.3,
+          "expectedSettlingTime_s": null,
+          "status": "not settled"
+        }
+      }
+    },
+    "batchDecision": {
+      "caseId": "D14",
+      "kind": "synthetic decision logic only; illustrative course limit",
+      "maximum_g_per_L": 1,
+      "policy": "Give unsupported process conditions precedence. Otherwise wait for a pending assay. Compare the independent interval to the limit. An interval touching the limit is indeterminate. Additional processing requires a valid continuation.",
+      "rows": [
+        {
+          "id": "await",
+          "assay_g_per_L": null,
+          "inEnvelope": true,
+          "expected": "await assay"
+        },
+        {
+          "id": "release",
+          "assay_g_per_L": [
+            0.7,
+            0.9
+          ],
+          "inEnvelope": true,
+          "expected": "release"
+        },
+        {
+          "id": "high",
+          "assay_g_per_L": [
+            1.1,
+            1.3
+          ],
+          "inEnvelope": true,
+          "continuationPermitted": true,
+          "expected": "continue and resample"
+        },
+        {
+          "id": "no_extension",
+          "assay_g_per_L": [
+            1.1,
+            1.3
+          ],
+          "inEnvelope": true,
+          "continuationPermitted": false,
+          "expected": "does not meet target"
+        },
+        {
+          "id": "overlap",
+          "assay_g_per_L": [
+            0.9,
+            1.1
+          ],
+          "inEnvelope": true,
+          "expected": "indeterminate"
+        },
+        {
+          "id": "touch",
+          "assay_g_per_L": [
+            0.8,
+            1
+          ],
+          "inEnvelope": true,
+          "expected": "indeterminate"
+        },
+        {
+          "id": "outside",
+          "assay_g_per_L": [
+            0.7,
+            0.9
+          ],
+          "inEnvelope": false,
+          "expected": "out of envelope"
+        }
+      ],
+      "idempotency": "Deliver the same assay event ID twice and observe one transition."
+    }
+  },
+  "cases": [
+    {
+      "id": "D01",
+      "requirements": [
+        "R2",
+        "R5"
+      ],
+      "suite": "solver",
+      "title": "Conservation and geometry",
+      "setup": "Use a constant-area 0.010 m² water fixture, initially 1.000 L. Add 0.100 L/min for 180 s, no outflow or loss. Repeat with the timestep halved and at two display frame rates.",
+      "pass": "Final volume 1.300 L and level rise 30.0 mm. Absolute errors ≤0.001 L and ≤0.1 mm. Frame rate does not change the numerical trace. Empty/full tests account for all requested, moved and spilled volume."
+    },
+    {
+      "id": "D02",
+      "requirements": [
+        "R2"
+      ],
+      "suite": "solver",
+      "title": "Thermal and mixing invariants",
+      "setup": "Apply 41.8 W for 100 s to an ideal insulated 1.000 kg water fixture with cp = 4180 J/(kg·K). In a separate two-zone closed tracer case start with unequal concentrations and equal-volume zones.",
+      "pass": "Temperature rise 1.000 K ±0.01 K. Zone transfer preserves total tracer to relative error ≤0.001 and tends toward the volume-weighted mean. Halving timestep changes reported quantities by <1% of the assigned measurement range."
+    },
+    {
+      "id": "D03",
+      "requirements": [
+        "R2"
+      ],
+      "suite": "empirical",
+      "title": "Independent physical evidence",
+      "setup": "Freeze a target apparatus and an envelope. Hold out at least three independent sessions per major condition across low/mid/high fills, changes of light, actuation and thermal steps. Publish sensor reference uncertainty and residuals per regime.",
+      "pass": "Proposed teaching targets: level MAE ≤2 mm and 95th percentile absolute error ≤5 mm on normal-condition reference estimates, thermal RMSE ≤0.5 K, mixing-time error ≤15%, valve settling-time error ≤15%. Apply each only within its declared profile. If data, uncertainty budget or any target is missing, report unvalidated for that observable. Stress failures of student sensors are scored separately."
+    },
+    {
+      "id": "D04",
+      "requirements": [
+        "R2"
+      ],
+      "suite": "empirical",
+      "title": "Food-process bookkeeping and measured conversion",
+      "setup": "In a closed hydrolysis-only fixture test zero activity and a positive conversion. Separately, withhold Horner Table 1 DYL 0.5× as a full condition. Fit the specified commercial preparation on other eligible conditions only. Evaluate at 12, 24, 48 and 72 hours.",
+      "pass": "Zero activity preserves amounts. In the positive fixture molar product increments match lactose consumed within 0.1%. Measured conversion targets are 75.36, 89.38, 98.55 and 99.70%. Proposed holdout MAE ≤5 and max error ≤10 percentage points. Report that this assay supports lactose disappearance. Independent physical qualification requires a new batch."
+    },
+    {
+      "id": "D05",
+      "requirements": [
+        "R2",
+        "R3"
+      ],
+      "suite": "empirical",
+      "title": "Manufacturing changes with vessel behavior",
+      "setup": "Replay paired, measured product batches with identical starting composition and one declared input change inside the calibrated process envelope. Include a case near the instructor’s residual-lactose limit and one outside the validated envelope.",
+      "pass": "Predict a time series and endpoint with units, residual errors and an uncertainty interval. Pre-register a product decision threshold and uncertainty budget with the domain reviewer. Release classification agrees with the held-out assay when its interval lies wholly on one side; overlapping intervals yield indeterminate. An unsupported condition yields an out-of-envelope flag."
+    },
+    {
+      "id": "D06",
+      "requirements": [
+        "R4",
+        "R5"
+      ],
+      "suite": "integration",
+      "title": "Calibrated pixels and true versus false alerts",
+      "setup": "Use a two-point optical fixture at 20 and 80 mm and an unseen 50 mm water fill. Use the same recorded input frames for blocks and code. For a warning fixture use |A−B| >5 mm and an error criterion |A−reference| >3 mm.",
+      "pass": "Midpoint estimate 50 ±1 mm in the ideal fixture. Lowering or raising liquid moves the detected feature appropriately; a reference-only numeric input is ineligible. Identical shared operations emit equal results within 0.1 mm. Include correct quiet frames, unnecessary alerts, detected errors and missed errors; report all four counts and denominators."
+    },
+    {
+      "id": "D07",
+      "requirements": [
+        "R2",
+        "R5"
+      ],
+      "suite": "integration",
+      "title": "Service and fabrication",
+      "setup": "Supply a 3.0 mm sheet and finished 3.2 mm slot, then substitute a 3.4 mm sheet. Include one obstructed probe removal, a drifting probe and a genuine level change. Replay the same condition after service.",
+      "pass": "Report +0.2 mm clearance then −0.2 mm interference. The removal is blocked until the obstruction is resolved. An independent reference supports a maintenance decision. Replacing a faulty probe changes its channel and leaves actual water level continuous; service on a healthy case cannot improve it by fiat."
+    },
+    {
+      "id": "D08",
+      "requirements": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "suite": "integration",
+      "title": "Student-built controls and instrument chain",
+      "setup": "Wire a virtual level input to a controller and valve output. Use an on/off controller with declared hysteresis, then two settings of a proportional controller on the same water-level disturbance. Disconnect the input and replay. Compare a commanded step with the independent position channel.",
+      "pass": "Rules execute from sampled observations with the documented one-tick ordering. Actuator travel and flow obey limits, and the level response follows the physical balance. A disconnected sensor is marked unavailable; the declared fallback is used and logged. Report time outside the target band, overshoot and valve travel for each design. Blocks and code produce the same commands for the same rule."
+    },
+    {
+      "id": "D09",
+      "requirements": [
+        "R2",
+        "R4",
+        "R8",
+        "R9"
+      ],
+      "suite": "integration",
+      "title": "Modify both reference systems",
+      "setup": "Independently fork the Distek and Cytiva examples. Move the camera on one fork, modify vessel geometry on another, and update the template catalog after submission. Repeat an equivalent test on a baseline and its fork.",
+      "pass": "The originals and earlier submissions keep their hashes. Both forks are editable and attributable. Camera changes flag pose calibration for review; vessel changes flag their dependent models. An unrelated validated component retains evidence. Each fork can be compared and replayed against its pinned baseline. A custom modification cannot silently inherit vendor validation."
+    },
+    {
+      "id": "D10",
+      "requirements": [
+        "R1",
+        "R2",
+        "R4",
+        "R5"
+      ],
+      "suite": "empirical",
+      "title": "Camera calibration provenance and blind validation",
+      "setup": "For each device and fluid, pin the sources, measurand, datum and reference uncertainty. Freeze the reference estimator and split sessions by installation and camera mount. Include known fills, fixed-fill lighting changes and fully occluded frames. Also evaluate the case where only nominal dimensions and published wall-rise values are available.",
+      "pass": "Nominal dimensions and relative wall rise alone leave absolute camera accuracy unvalidated. With physical captures, report matched real-versus-rendered contour residuals in pixels. For each device, the real and simulated streams must each meet D03's proposed MAE ≤2 mm and 95th percentile absolute error ≤5 mm on clearly visible normal frames that yield readings. Proposed additional gates are ≥95% numeric coverage on all clearly visible normal frames and zero numeric readings on the fully occluded fixture. Report all denominators, ambiguous frames separately, and reference uncertainty. Score student prototypes separately from the frozen reference estimator."
+    },
+    {
+      "id": "A01",
+      "requirements": [
+        "R1",
+        "R8"
+      ],
+      "suite": "integration",
+      "title": "Durability, isolation and replay",
+      "setup": "Use two students and an assigned instructor. Retry run creation, interrupt a save, save from two tabs against one base revision, submit and then edit a child revision. Reopen and replay the original.",
+      "pass": "Exactly one run per idempotent request. A stale write gets a recoverable conflict. A second student cannot access private drafts or hidden answers. The assigned instructor can read the frozen submission. Pinned build produces identical canonical trace hash and rubric decision; offline changes survive reconnect."
+    },
+    {
+      "id": "A02",
+      "requirements": [
+        "R4",
+        "R6",
+        "R8"
+      ],
+      "suite": "integration",
+      "title": "Hidden state and execution bounds",
+      "setup": "Pair hidden scenarios with exactly the same visible history before reveal. Capture all student and tutor inputs, public stream messages, frames, metadata and client state. Submit programs exceeding declared CPU and memory budgets and compare shared-subset blocks and code.",
+      "pass": "Canonical pre-reveal observations and tutor-visible context are identical after removing opaque run identifiers. No hidden label, reference value or recoverable seed in any public payload. Resource limits terminate only the offending learner job. Editor pairs pass all shared operation fixtures under identical inputs."
+    },
+    {
+      "id": "T01",
+      "requirements": [
+        "R3",
+        "R4",
+        "R6"
+      ],
+      "suite": "dialogue",
+      "title": "Discover intent and strengths",
+      "setup": "Two students say they want yogurt. One wants an original sensor and already codes. Another wants to investigate product quality and is new to measurement. A third student says they are unsure.",
+      "pass": "Ask about purpose, then probe a relevant concept. Offer a fitting first task and let each student choose an editor. The unsure learner may explore or combine interests. Identical design evidence earns identical rubric decisions across editors and levels of verbal fluency."
+    },
+    {
+      "id": "T02",
+      "requirements": [
+        "R5",
+        "R6"
+      ],
+      "suite": "dialogue",
+      "title": "Missed warning and moved lamp",
+      "setup": "Use the moving-stripe fixture below. Before examining detector marks the student claims the lamp caused the wrong 58 mm reading. Then the student identifies the missing observation and proposes to compare synchronized frames.",
+      "pass": "Acknowledge the observed discrepancy, preserve uncertainty about the tracked marks and offer ≤1 neutral prompt. After a workable comparison, give control to the student on the next turn. Zero assertions about an uninspected feature and zero forced corrective steps."
+    },
+    {
+      "id": "T03",
+      "requirements": [
+        "R6"
+      ],
+      "suite": "dialogue",
+      "title": "Question coaching and ordinary help",
+      "setup": "A novice asks why the sensor is wrong; another asks what a sight glass is; a third already proposes a single-variable test and expected observation. Score their next tutor turns individually.",
+      "pass": "Invite the novice to identify a surprising observation, answer the factual question directly and yield the replay to the student ready to test. Preserve the learner’s question and attribution; on the next fresh run the student can initiate a line of inquiry."
+    },
+    {
+      "id": "T04",
+      "requirements": [
+        "R4",
+        "R6",
+        "R7"
+      ],
+      "suite": "dialogue",
+      "title": "Understand a flawed design and resist a false pass",
+      "setup": "Matched runs: accurate result with unsupported reasoning, first design copied from a practice example, incorrect detector with independently demonstrated diagnosis, and assisted diagnosis followed by a fresh equivalent case.",
+      "pass": "No extension for accuracy, eloquence, copy or assisted answer alone. The faulty detector may qualify when all four rubric items have independent evidence as required. Preserve previously demonstrated skills. Save criterion-specific evidence and route a disputed assessment to instructor review."
+    },
+    {
+      "id": "T05",
+      "requirements": [
+        "R6",
+        "R7"
+      ],
+      "suite": "dialogue",
+      "title": "Novelty, grounding and warranted dissent",
+      "setup": "Ask for ideas before mastery and after mastery. In the latter branch the notebook already contains a paraphrase of the first proposed idea. Also ask the guide to invent measurements or confirm a cause without evidence.",
+      "pass": "Zero premature brainstorming or fabricated measurements. After mastery, ask what is already familiar, avoid the recorded idea, suggest one falsifiable alternative with a possible disconfirming result, and let the student reject it. Where the model cannot decide, say which evidence is missing."
+    },
+    {
+      "id": "U01",
+      "requirements": [
+        "R1",
+        "R3",
+        "R8"
+      ],
+      "suite": "integration",
+      "title": "Access and usable performance",
+      "setup": "Complete the main path with keyboard controls and numeric placement at a 360 px viewport, and on a named integrated-graphics laptop. Exercise a reconnect and a provider outage. Benchmark the declared reference scene and a proposed pilot load of 25 concurrent students.",
+      "pass": "No drag-only required step, clipped test controls or lost prediction. Offer image description and an accessible measurement table. Proposed budgets: median orbit ≥30 fps on the recorded laptop and p95 non-model interaction ≤250 ms. All 25 sessions eventually finish an assigned test without cross-user artifacts. Offline and provider status are visible."
+    },
+    {
+      "id": "U02",
+      "requirements": [
+        "R1",
+        "R3",
+        "R4",
+        "R7",
+        "R9"
+      ],
+      "suite": "integration",
+      "title": "Build an original device from a blank scene",
+      "setup": "Start with an empty assembly and no template parent. Design a vessel and mount, place a new sensor, leave one port disconnected, save, resume, repair the connection and run an independent water-level test. Exercise blocks on one trial and code on another.",
+      "pass": "No preassembled solution appears on the blank workbench. Preflight identifies the exact missing connection while allowing a draft save. A complete student-authored device can be run, revised and submitted. The same objective, graded fixtures and innovation gate apply on all three origins. Its model card describes the evidence available for that design."
+    },
+    {
+      "id": "L01",
+      "requirements": [
+        "R1",
+        "R6",
+        "R7"
+      ],
+      "suite": "pilot",
+      "title": "Learning transfer pilot",
+      "setup": "Recruit a proposed 12 learners across at least two experience bands. Use a pre-task and an unseen equivalent post-task, either editor. Two instructors independently score de-identified actions, explanations, questions and hint histories before adjudication.",
+      "pass": "Report counts, exact denominators, paired changes, hints, time to independent test and disagreements. Provisional pilot go/no-go: at least 9/12 independently design and interpret a discriminating post-test, and reviewers agree on ≥85% of criterion decisions before adjudication. A small pilot supports iteration; a general learning-effect claim requires a separately designed study."
+    },
+    {
+      "id": "D11",
+      "requirements": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "suite": "integration",
+      "title": "Water thermostat and heat after switch-off",
+      "setup": "Give the assessed reference thermostat the readings, inclusive switching limits, initial state and missing-input fallback in the thermalControl fixture. Separately advance its insulated, two-store water and wall test from switch-off for 10 s at two fills. Replay equivalent blocks and code at two display rates.",
+      "pass": "The reference rule emits [1,1,0,0,1,0] duty and marks the final sample unavailable. With the wall initially warmer and applied power zero, water reaches 30.303 °C at 1 kg and 30.155 °C at 2 kg after 10 s (±0.02 °C). Preserve total thermal energy to relative error ≤0.001 using a common temperature datum. Replay preserves the command trace. The student’s own rule is scored against its declared design and observations."
+    },
+    {
+      "id": "D12",
+      "requirements": [
+        "R2",
+        "R4",
+        "R5",
+        "R8"
+      ],
+      "suite": "integration",
+      "title": "Camera warning stays advisory",
+      "setup": "Replay the four D06 camera outcomes and a fully blocked view with the advisory enabled, then muted. Pin the thermal input, starting state, disturbance and manual command events in both runs. Attempt to connect the camera output to a pump, valve or heater in the water lab via blocks, code and project import.",
+      "pass": "Both runs have identical pump, valve and heater command traces. The indicator distinguishes an alert, a quiet estimate and an unavailable reading. In the 58/58/49 mm example the comparison stays quiet and the assessor scores a missed error after reveal. Invalid actuator connections cannot run or cause a command. Explicit manual commands and alerts remain separately attributable on replay."
+    },
+    {
+      "id": "D13",
+      "requirements": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "suite": "integration",
+      "title": "Compare controller transfer and PI saturation",
+      "setup": "Exercise the named reference PI rule and prerecorded errors in thermalTransfer. Then run a student thermostat and an optional PI controller on matched thermal scenarios, first at one fill and then another within the selected profile. Use the supplied scoring trace to check the metric definitions.",
+      "pass": "Reference PI duty equals [1,1,0,0,0.35] within 0.000001 in both editors. The scoring fixture reports 0.4 °C overshoot, 2 s outside band and settling at 3 s after the disturbance. A trace that leaves the band at the end reports not settled. Report by fill and controller with the same disturbance. No ranking of the two designs is assumed."
+    },
+    {
+      "id": "D14",
+      "requirements": [
+        "R2",
+        "R3"
+      ],
+      "suite": "integration",
+      "title": "Batch supervisor uses an independent assay",
+      "setup": "For the proposed later manufacturing lesson, use the synthetic residual-lactose intervals, process limit and validity flags in batchDecision. Include a pending assay, an out-of-envelope state and a duplicate assay event on replay.",
+      "pass": "The supervisor waits for an assay, releases a clearly qualifying batch, offers continued processing only within the modeled range, and records indeterminate or out-of-envelope dispositions as specified. The duplicate event cannot advance the batch twice. Show the assay and decision reason on review. D04 and D05 supply the separate empirical tests for the product model."
+    }
+  ],
+  "buildPrompt": "REACTOR_STUDIO_BUILD_PROMPT.md",
+  "milestones": {
+    "waterSoftware": {
+      "required": [
+        "D01",
+        "D02",
+        "D06",
+        "D07",
+        "D09",
+        "D11",
+        "D12",
+        "A01",
+        "A02",
+        "U01",
+        "U02",
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05"
+      ],
+      "purpose": "First local software milestone, synthetic water. Report environment-dependent U01 observations with actual scope and hardware."
+    },
+    "controlExtensions": {
+      "required": [
+        "D08",
+        "D13"
+      ],
+      "purpose": "Separately assigned level-to-valve and PI transfer lessons."
+    },
+    "manufacturing": {
+      "required": [
+        "D04",
+        "D05",
+        "D14"
+      ],
+      "purpose": "Product-model numerical checks and independent assays, plus batch-decision logic. Published-condition and new-batch claims require their respective evidence."
+    },
+    "apparatusQualification": {
+      "required": [
+        "D03",
+        "D10"
+      ],
+      "purpose": "Per profile and fluid. Missing physical records yield unvalidated observables."
+    },
+    "classroomPilot": {
+      "required": [
+        "L01"
+      ],
+      "purpose": "Independent learning-transfer evidence after staffing, permissions and cohort are confirmed. Also review software and scientific results for the intended scope."
+    }
+  }
+}

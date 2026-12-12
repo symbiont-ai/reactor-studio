@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#183c3a"><meta name="description" content="Design an instrument, test a virtual reactor and investigate the evidence with an adaptive guide.">
+  <title>Reactor Studio · Virtual fabrication lab</title>
+  <link rel="icon" href="/reactor-mark.svg"><link rel="stylesheet" href="/studio.css">
+  <script defer src="/scene.js"></script><script defer src="/experiment.js"></script><script defer src="/learning.js"></script><script defer src="/coach.js"></script><script defer src="/studio.js"></script>
+</head>
+<body>
+  <header class="top"><div class="top-inner">
+    <a class="brand" href="#workbench"><img src="/reactor-mark.svg" alt="" width="34" height="34"> Reactor Studio</a>
+    <nav aria-label="Studio"><a href="#workbench" aria-current="page">Workbench</a><a href="#notebook">Lab notebook</a><a href="#model">Model notes</a></nav>
+    <span id="identity" class="account">Student workspace</span>
+  </div></header>
+  <main>
+    <section id="workbench" class="page">
+      <div class="heading"><div><div class="context">VIRTUAL FABRICATION LAB</div><h1>Bioreactor workbench</h1><p class="subtitle">Water commissioning rig · Instrumentation and maintenance</p></div><div class="save" role="status" id="save-state">Opening notebook…</div></div>
+      <div class="work-grid">
+        <div class="work-column">
+          <section class="panel viewer" aria-label="Interactive reactor assembly">
+            <div class="panel-title"><h2>Reactor assembly</h2><label class="inline">View <select id="view" aria-label="Assembly view"><option value="orbit">Orbit</option><option value="front">Front</option><option value="top">Top</option><option value="section">Section</option><option value="camera">Camera</option></select></label></div>
+            <div class="stage"><canvas id="reactor" tabindex="0" aria-label="Rotatable virtual water reactor. Use the component selector below to inspect parts."></canvas><span class="view-tag" id="view-tag">ASSEMBLY VIEW</span><span class="orbit-help">Drag to orbit · Scroll to zoom</span></div>
+            <div class="inspector"><label class="part-label">Inspect part<select id="component"><option value="vessel">Glass vessel</option><option value="camera">External camera</option><option value="agitator">Agitator</option><option value="valve">Valve</option><option value="probe">Sensor probe</option><option value="stand">Frame and mount</option></select></label><p id="part-detail"></p></div>
+          </section>
+          <section class="panel design"><div class="panel-title"><h2>Design bench</h2><span id="design-state" class="meta">Editable setup</span></div><div id="design-fields" class="fields"></div><div id="design-info" class="helper"></div><div id="design-actions" class="actions"></div></section>
+          <section class="panel instrument"><div class="panel-title"><h2 id="monitor-title">Optical monitor</h2><span id="monitor-state" class="meta">Preview</span></div><canvas id="monitor" width="640" height="230" aria-label="Simulated instrument image or test trace"></canvas><div class="playback" id="playback" hidden><button id="play" type="button" class="secondary">Play run</button><label>Sample <output id="sample-out"></output><input id="sample" aria-label="Recorded sample" type="range" min="0" max="23" value="0"></label></div><p class="helper" id="monitor-detail"></p></section>
+        </div>
+        <aside class="panel guide">
+          <div class="guide-heading"><div class="guide-title"><span class="guide-mark" aria-hidden="true">✳</span><h2>Studio guide</h2></div><span class="meta" id="guide-phase"></span></div>
+          <div class="progress-track"><span id="progress-fill"></span></div>
+          <div id="guide-content" aria-live="polite"></div>
+          <div class="ask"><form id="ask-form"><label for="ask-text">Ask the guide</label><div class="ask-row"><input type="text" maxlength="450" id="ask-text" placeholder="What could I check next?" required><button class="primary" type="submit">Ask</button></div></form><div id="ask-answer" role="status"></div></div>
+        </aside>
+      </div>
+    </section>
+    <section id="notebook" class="page" hidden><div class="heading"><div><div class="context">STUDENT WORKSPACE</div><h1>Lab notebook</h1><p class="subtitle">Committed designs, observations and repeatable experiments.</p></div><button id="download" class="secondary" type="button">Export notebook</button></div><div id="notebook-content"></div><section class="panel notes"><label for="notes">Design notes</label><textarea id="notes" rows="5" maxlength="3000" placeholder="What did you expect, what happened, and what would you try next?"></textarea></section></section>
+    <section id="model" class="page" hidden><div class="heading"><div><div class="context">MODEL REFERENCE</div><h1>What this twin represents</h1></div></div><section class="panel prose"><h2>A virtual water test</h2><p>The glass vessel, stand, external camera, drive, instrument port and valve form a teaching assembly. Orbit the model or open a section to inspect the layout. The test models below generate the readings in your notebook.</p><h3>Where the evidence comes from</h3><ul><li><strong>Instruments.</strong> A synthetic camera image changes with fill height, mounting position and light. The detector reads pixels from the chosen strip and uses two reference heights to estimate level.</li><li><strong>Actuators.</strong> The model compares a requested valve position with simulated travel over time.</li><li><strong>Controls.</strong> A simplified water-level model compares a controller target with the vessel response under a disturbance.</li><li><strong>Applications.</strong> Two fictional food-quality measurements let students investigate whether a visible property is a reliable substitute for a reference test.</li></ul><h3>How to read a result</h3><p>The reference is supplied by the simulation. Save the design and repeat a run with the same seed to reproduce it. These exercises use simplified engineering models and synthetic records. A particular physical reactor would need measurements and calibration before the readings could describe that machine.</p><h3>How the guide works</h3><p>The guide chooses questions from your focus, your predictions and your test evidence. A new design idea opens after you build a version and interpret a fresh test independently. Treat an extension as a hypothesis to investigate.</p></section></section>
+  </main><noscript>This studio needs JavaScript to render the assembly and run experiments.</noscript>
+</body></html>

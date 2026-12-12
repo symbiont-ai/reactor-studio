@@ -1,0 +1,106 @@
+WEBVTT
+
+00:00:00.240 --> 00:00:02.302
+Imagine two labs testing the same
+
+00:00:02.302 --> 00:00:04.613
+sample and getting different answers.
+
+00:00:04.913 --> 00:00:06.599
+How could they check their tests?
+
+00:00:06.899 --> 00:00:09.230
+Both could measure a reference
+protein,
+
+00:00:09.230 --> 00:00:11.443
+a protein with well-known properties.
+
+00:00:11.743 --> 00:00:14.898
+If either lab gets an unexpected
+result on that
+
+00:00:14.898 --> 00:00:18.121
+familiar sample, it has a reason to
+investigate.
+
+00:00:18.741 --> 00:00:20.512
+Where does that protein come from?
+
+00:00:20.812 --> 00:00:23.724
+In this simulation, mammalian cells
+carry the
+
+00:00:23.724 --> 00:00:26.636
+genetic instructions for the protein
+we want.
+
+00:00:26.936 --> 00:00:28.856
+That's what recombinant means here.
+
+00:00:29.156 --> 00:00:31.271
+The cells make the protein and
+release
+
+00:00:31.271 --> 00:00:32.996
+it into the liquid around them.
+
+00:00:33.296 --> 00:00:36.752
+The Distek system provides a place
+for those cells to grow.
+
+00:00:37.372 --> 00:00:39.676
+Look inside the two-liter glass
+vessel.
+
+00:00:39.976 --> 00:00:41.768
+A stirrer mixes the liquid.
+
+00:00:42.068 --> 00:00:44.343
+Sensors report conditions such as
+
+00:00:44.343 --> 00:00:46.825
+temperature to the BIOne controller.
+
+00:00:47.125 --> 00:00:49.569
+During this run, fresh nutrients
+enter,
+
+00:00:49.569 --> 00:00:52.075
+and the protein builds up in the
+vessel.
+
+00:00:52.375 --> 00:00:54.433
+Adding feed during a batch gives
+
+00:00:54.433 --> 00:00:56.556
+this process its name, fed-batch.
+
+00:00:57.176 --> 00:01:00.739
+A small sample tells you how
+concentrated the protein is.
+
+00:01:01.039 --> 00:01:03.378
+Pair that reading with the volume in
+the
+
+00:01:03.378 --> 00:01:06.009
+vessel to estimate how much protein
+is there.
+
+00:01:06.309 --> 00:01:08.955
+At harvest, the batch moves to a
+receiver.
+
+00:01:09.255 --> 00:01:12.753
+The protein still needs to be
+separated from the cells,
+
+00:01:12.753 --> 00:01:15.996
+purified, and characterized for use
+as a reference.
+
+00:01:16.296 --> 00:01:19.645
+In the demo, what evidence would
+convince you to harvest?
+

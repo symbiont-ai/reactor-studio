@@ -1,0 +1,43 @@
+{
+  "title": "Making a reference protein",
+  "scenes": [
+    {
+      "heading": "A sample you know",
+      "narration": "Imagine two labs testing the same sample and getting different answers. How could they check their tests? Both could measure a reference protein, a protein with well-known properties. If either lab gets an unexpected result on that familiar sample, it has a reason to investigate.",
+      "startSeconds": 0.0
+    },
+    {
+      "heading": "The cells make the protein",
+      "narration": "Where does that protein come from? In this simulation, mammalian cells carry the genetic instructions for the protein we want. That's what recombinant means here. The cells make the protein and release it into the liquid around them. The Distek system provides a place for those cells to grow.",
+      "startSeconds": 18.5
+    },
+    {
+      "heading": "Inside the glass vessel",
+      "narration": "Look inside the two-liter glass vessel. A stirrer mixes the liquid. Sensors report conditions such as temperature to the BIOne controller. During this run, fresh nutrients enter, and the protein builds up in the vessel. Adding feed during a batch gives this process its name, fed-batch.",
+      "startSeconds": 37.111
+    },
+    {
+      "heading": "From vessel to reference sample",
+      "narration": "A small sample tells you how concentrated the protein is. Pair that reading with the volume in the vessel to estimate how much protein is there. At harvest, the batch moves to a receiver. The protein still needs to be separated from the cells, purified, and characterized for use as a reference. In the demo, what evidence would convince you to harvest?",
+      "startSeconds": 56.944
+    }
+  ],
+  "sources": [
+    {
+      "label": "Distek · BIOne control station",
+      "url": "https://www.distekinc.com/products/bioprocessing/bioprocess-control-station/"
+    },
+    {
+      "label": "Distek · glass vessel specifications",
+      "url": "https://www.distekinc.com/media/brochures/distek-bione-autoclavable-bioreactor-for-cell-culture-and-microbial-applications.pdf"
+    },
+    {
+      "label": "Distek and NC State BTEC · recombinant protein study with a single-use BIOne and a glass comparison vessel",
+      "url": "https://www.americanpharmaceuticalreview.com/Featured-Articles/337339-The-BIOne-Benchtop-Single-Use-Bioreactor-System-For-Mammalian-Cell-Growth-And-Recombinant-Protein-Production-As-A-Robust-Model-For-Bioprocess-Development/"
+    },
+    {
+      "label": "NIST · an example of a protein reference material used to evaluate tests",
+      "url": "https://www.nist.gov/programs-projects/nist-monoclonal-antibody-reference-material-8671"
+    }
+  ]
+}

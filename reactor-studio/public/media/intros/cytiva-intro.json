@@ -1,0 +1,39 @@
+{
+  "title": "Collecting a monoclonal antibody",
+  "scenes": [
+    {
+      "heading": "A protein that recognizes a target",
+      "narration": "Picture a Y-shaped protein. The tips of its two arms can recognize a particular feature on a target. That's an antibody. Monoclonal means the cells making it come from one original cell. They make copies of the same kind of antibody. That ability to recognize a target makes antibodies useful in lab tests and medicines.",
+      "startSeconds": 0.0
+    },
+    {
+      "heading": "Inside the Cytiva reactor",
+      "narration": "In this demo, antibody-producing cells live in a stirred bag inside the Cytiva reactor. The cells release antibody into the surrounding liquid. Follow a cell and an antibody as they leave the bag together. Can we collect the antibody while keeping the cells at work?",
+      "startSeconds": 22.667
+    },
+    {
+      "heading": "Two paths at the filter",
+      "narration": "At the external filter, their paths divide. The return line carries most cells back to the reactor. Liquid carrying the much smaller antibody passes through the filter into a separate harvest bag. Fresh medium replaces the liquid leaving the reactor. This exchange is called perfusion. The reactor level can stay steady while the harvest bag fills.",
+      "startSeconds": 40.667
+    },
+    {
+      "heading": "What does a harvest sample tell you?",
+      "narration": "Once there's liquid in the harvest bag, you can take a sample. It tells you the concentration in the mixed collection, including liquid that arrived earlier. Use that concentration and the bag volume to estimate how much antibody you've collected. Purification and quality testing come later. In the demo, what would you measure before deciding to stop collection?",
+      "startSeconds": 63.833
+    }
+  ],
+  "sources": [
+    {
+      "label": "National Cancer Institute · what a monoclonal antibody is",
+      "url": "https://www.cancer.gov/publications/dictionaries/cancer-terms/def/monoclonal-antibody"
+    },
+    {
+      "label": "Cytiva · Xcellerex XDR-10 equipment data sheet",
+      "url": "https://cdn.cytivalifesciences.com/api/public/content/0rpHlWejgEqa75A-ZPOIiA-pdf"
+    },
+    {
+      "label": "Cytiva · antibody perfusion with external cell retention on the XDR-10",
+      "url": "https://cdn.cytivalifesciences.com/api/public/content/digi-28961-original"
+    }
+  ]
+}
