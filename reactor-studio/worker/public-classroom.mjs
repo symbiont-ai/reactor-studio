@@ -1,4 +1,4 @@
-import {parseReactorPath, reactorRedirect} from "../public/water-reactor-routes.js";
+import {classroomAssetPath, reactorRedirect} from "../public/water-reactor-routes.js";
 import {serveMedia} from "./media.mjs";
 export {Classroom} from "./classroom.mjs";
 
@@ -16,8 +16,7 @@ export default {
     if (redirect) return Response.redirect(new URL(redirect, url), 308);
     if (/\.(?:mp4|mp3)$/.test(url.pathname)) return serveMedia(request, env.ASSETS);
 
-    if (url.pathname === "/") url.pathname = "/water-lab.html";
-    else if (parseReactorPath(url.pathname)) url.pathname = "/water-manufacturing.html";
+    url.pathname = classroomAssetPath(url.pathname);
     return env.ASSETS.fetch(new Request(url, request));
   }
 };

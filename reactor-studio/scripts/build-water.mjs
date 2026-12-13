@@ -13,6 +13,8 @@ const files = [
   'server/water-guide-policy.mjs', 'server/water-byte-range.mjs', 'server/water-teaser-assets.mjs',
   'server/water-guide.mjs', 'server/cli-guide.mjs', 'server/guide-choice.schema.json',
   'public/water-lab.html', 'public/water-lab.css', 'public/water-lab.js',
+  'public/water-algae.html', 'public/water-algae.css', 'public/water-algae.js',
+  'public/water-algae-model.js', 'public/water-algae-scene.js',
   'public/water-scene.js', 'public/water-readouts.js', 'public/reactor-mark.svg', 'public/favicon.svg',
   'public/water-welcome.mp3', 'public/water-welcome.vtt',
   'public/water-manufacturing.html', 'public/water-manufacturing.css', 'public/water-manufacturing.js',

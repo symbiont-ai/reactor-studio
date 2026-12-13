@@ -208,7 +208,14 @@ try {
     const base="http://127.0.0.1:"+server.address().port;
     const page=await fetch(base+"/");
     assert.equal(page.status,200);
-    assert.match(await page.text(),/Reactor Studio/);
+    const overview=await page.text();
+    assert.match(overview,/Reactor Studio/);
+    assert.ok(overview.includes('href="/reactors/algae"'));
+    const algae=await fetch(base+"/reactors/algae/?view=sensor");
+    assert.equal(algae.url,base+"/reactors/algae?view=sensor");
+    assert.equal(algae.status,200);
+    assert.match(await algae.text(),/water-algae\.js/);
+    assert.equal((await fetch(base+"/reactors/algae/lessons")).status,404);
     const session=await fetch(base+"/api/water/session",{method:"POST",headers:{"content-type":"application/json", cookie:again},body:"{}"});
     assert.equal((await session.json()).user.username,"studentA");
     const partial=await fetch(base+"/api/water/save",{method:"POST",headers:{"content-type":"application/json",cookie:again},

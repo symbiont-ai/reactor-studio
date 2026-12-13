@@ -1,7 +1,17 @@
 export function parseReactorPath(pathname) {
+  if (pathname === "/reactors/algae" || pathname === "/reactors/algae/") {
+    return {device:"algae", inLessons:false, lessonId:""};
+  }
   const match = /^\/reactors\/(distek|cytiva)(?:\/(lessons)(?:\/([a-z0-9]+(?:-[a-z0-9]+)*))?)?\/?$/.exec(pathname);
   if (!match) return null;
   return {device:match[1], inLessons:Boolean(match[2]), lessonId:match[3] ?? ""};
+}
+
+export function classroomAssetPath(pathname) {
+  if (pathname === "/") return "/water-lab.html";
+  const route = parseReactorPath(pathname);
+  if (!route) return pathname;
+  return route.device === "algae" ? "/water-algae.html" : "/water-manufacturing.html";
 }
 
 export function reactorPath(device, inLessons = false, lessonId = "") {
@@ -21,8 +31,7 @@ export function reactorRedirect(url) {
     const query = params.toString();
     return reactorPath(device, inLessons, lessonId) + (query ? "?" + query : "");
   }
+  if (!url.pathname.endsWith("/")) return null;
   const route = parseReactorPath(url.pathname);
-  return route && url.pathname.endsWith("/")
-    ? reactorPath(route.device, route.inLessons, route.lessonId) + url.search
-    : null;
+  return route ? reactorPath(route.device, route.inLessons, route.lessonId) + url.search : null;
 }

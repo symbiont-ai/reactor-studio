@@ -22,6 +22,8 @@
     "eval:browser": "node --experimental-sqlite scripts/eval-water-browser.mjs",
     "eval:load": "node --experimental-sqlite scripts/eval-water-load.mjs",
     "eval:manufacturing": "node scripts/eval-manufacturing-model.mjs",
+    "eval:algae": "node scripts/eval-algae.mjs",
+    "eval:algae:browser": "node --experimental-sqlite scripts/eval-algae-browser.mjs",
     "eval:manufacturing:browser": "node --experimental-sqlite scripts/eval-manufacturing-browser.mjs",
     "eval:lessons": "node scripts/eval-distek-lessons.mjs && node scripts/eval-cytiva-lessons.mjs",
     "eval:lessons:browser": "node --experimental-sqlite scripts/eval-manufacturing-lessons-browser.mjs"

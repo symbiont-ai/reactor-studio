@@ -51,6 +51,14 @@ For the Distek final investigation, record your question and predict whether the
 
 For the Cytiva final investigation, set a collection target and predict which stops will reach it. Use the readings from two runs to choose a stop and judge your prediction. The browser saves lesson work separately for each reactor. Signed-in classroom accounts and guest work have separate local progress. Return with the same browser profile and account to resume.
 
+## Design an algae sensor and control the lights
+
+Open the [algae photobioreactor](http://127.0.0.1:4176/reactors/algae) as a guest or signed-in student. Use Blocks or Code to set the panel depth and detector height. Record a baseline, then predict the effect of dimming the LEDs and changing the algae sample separately. Check the sensor against each independent dry-mass measurement. Explain the discrepancy to unlock a second detector, then repeat the tests to verify the new design.
+
+Lighting control uses the verified sensor’s previous estimate to set the next hour of light. Compare two rules under a 60 Wh budget, including at least one run in which the sensor actually switches the lamp. Replay any recorded run to inspect individual decisions. Choose a rule that provides light for all 12 hours and compare final biomass with your alternative. A prediction that the data overturn can earn full credit. Progress is stored in this browser separately for each account, guest session identity, panel depth and detector position.
+
+The model uses simulated light attenuation and a simplified light-dependent growth response. All calibration and growth values are synthetic.
+
 ## Try the camera investigation
 
 1. Start a Distek camera project. Choose Blocks or Code and pick a feature and a horizontal position for your first region.
@@ -91,6 +99,8 @@ npm run eval:water
 npm run eval:load
 npm run eval:browser
 npm run eval:manufacturing
+npm run eval:algae
+npm run eval:algae:browser
 npm run eval:manufacturing:browser
 npm run eval:lessons
 npm run eval:lessons:browser

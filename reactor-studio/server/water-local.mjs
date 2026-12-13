@@ -10,7 +10,7 @@ import { singleByteRange } from "./water-byte-range.mjs";
 import { teaserAssets } from "./water-teaser-assets.mjs";
 import { distekCues } from "../public/water-distek-cues.js";
 import { cytivaCues } from "../public/water-cytiva-cues.js";
-import { parseReactorPath, reactorRedirect } from "../public/water-reactor-routes.js";
+import { classroomAssetPath, reactorRedirect } from "../public/water-reactor-routes.js";
 
 const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
 const LEGACY = new Set(["studio.html","studio.css","studio.js","scene.js","coach.js","experiment.js","learning.js","favicon.svg","reactor-mark.svg"]);
@@ -50,8 +50,7 @@ export function startWaterServer({port=4176, logStartup=true, ...options}={}) {
         res.writeHead(308,{Location:redirect}).end();
         return;
       }
-      const route=parseReactorPath(url.pathname);
-      const name=route?"water-manufacturing.html":url.pathname==="/"?"water-lab.html":url.pathname.slice(1);
+      const name=classroomAssetPath(url.pathname).slice(1);
       if(!teaserAssets.has(name)&&!LEGACY.has(name)&&!AUDIO_FILES.has(name)&&!INTRO_ASSET.test(name)&&name!=="water-welcome.vtt"&&!/^water-[a-z0-9-]+\.(?:html|css|m?js|svg|png|jpg|webp|woff2)$/.test(name)){
         res.writeHead(404).end("Not found");return;
       }

@@ -1,6 +1,6 @@
 // Keep the original notebook keys so prior lesson work and new intro answers
 // belong to the same student and device in this browser.
-export async function openLessonNotebook(device) {
+export async function openLessonNotebook(device, {restoreRun = false} = {}) {
   const message = document.getElementById("lesson-storage");
   let store;
   let prefix;
@@ -11,9 +11,10 @@ export async function openLessonNotebook(device) {
     const {user} = await response.json();
     prefix = "reactor-lessons/v1/" + (user?.id ?? "guest") + "/" + device + "/";
     store = window.localStorage;
-    message.textContent = user
-      ? "Lesson work is saved for your account in this browser. Reopening the workbench starts a fresh run."
-      : "Lesson work is saved in this browser’s guest notebook. Reopening the workbench starts a fresh run.";
+    const saved = user
+      ? "Lesson work is saved for your account in this browser."
+      : "Lesson work is saved in this browser’s guest notebook.";
+    message.textContent = restoreRun ? saved : saved + " Reopening the workbench starts a fresh run.";
   } catch {
     message.textContent = "Lesson work is available for this visit. Browser saving is unavailable.";
   }

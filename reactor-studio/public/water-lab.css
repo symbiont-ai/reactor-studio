@@ -106,7 +106,8 @@ a {
 .demo-links { display: grid; gap: .8rem; }
 .demo-entry { display:flex; flex-direction:column; background:#e1ece5; border:1px solid #c3d3c8; border-radius:var(--radius); }
 .demo-entry:nth-child(2) { background:#f1eadd; border-color:#d9ccb6; }
-.demo-overview { position:relative; display:grid; flex:1; gap:.38rem; align-content:center; min-height:8rem; padding:1.05rem 3rem 1.05rem 1.25rem; color:var(--ink); text-decoration:none; border-radius:var(--radius) var(--radius) 0 0; }
+.demo-overview { position:relative; display:grid; flex:1; gap:.38rem; align-content:center; padding:.9rem 3rem .9rem 1.25rem; color:var(--ink); text-decoration:none; border-radius:var(--radius) var(--radius) 0 0; }
+.algae-entry { background:#e9eed8; border:1px solid #ccd6b5; border-radius:var(--radius); }
 .demo-lessons { display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap; padding:.65rem 1.25rem; min-height:44px; border-top:1px solid rgba(48,70,54,.18); color:var(--pine); font-weight:650; font-size:.91rem; text-underline-offset:3px; border-radius:0 0 var(--radius) var(--radius); }
 .demo-lessons span { font-weight:400; }
 .demo-links a:hover, .demo-links a:focus-visible { outline:2px solid var(--pine); outline-offset:-2px; }
@@ -116,7 +117,6 @@ a {
 .demo-links b { position:absolute; right:1.15rem; top:1.15rem; font-size:1.3rem; }
 @media (max-width:760px) {
   .lab-overview { grid-template-columns: minmax(0, 1fr); }
-  .demo-overview { min-height:auto; }
 }
 .mast {
   border-bottom: 1px solid var(--line);

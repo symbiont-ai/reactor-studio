@@ -111,7 +111,7 @@ function layout() {
   set('page-subtitle',s.catalog ? 'Open a saved design or start a new water trial.' :
     review ? 'Frozen submission · ' + s.submission.username + ' · Revision ' + s.submission.revision :
     isProject ? 'Water commissioning · ' + names[s.design.origin] + ' · Revision ' + s.project.revision :
-    'Follow a product through a reactor, then build and test your own instrument in the water lab.');
+    'Follow a protein through production, control light for algae, or build an instrument in the water lab.');
   set('save-project',s.saving ? 'Saving…' : s.dirty ? 'Save changes' : 'Saved · r' + (s.project?.revision || 1));
   set('profile-name',names[s.design?.origin || 'distek']);
   show('submit-form',!!s.run && !review);
