@@ -21,8 +21,8 @@ export async function serveMedia(request, assets) {
     return new Response(asset.body, {status:200, headers});
   }
 
-  // Bundled videos are under 5 MB. A sliced Blob gives the Worker a body with a
-  // known byte length, so the player receives Content-Length as well as Content-Range.
+  // Slicing a Blob preserves the byte length so the player receives both
+  // Content-Length and Content-Range.
   const file = await asset.blob();
   const range = singleByteRange(value, file.size);
   if (!range) return new Response(file, {status:200, headers});

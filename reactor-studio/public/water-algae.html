@@ -30,6 +30,27 @@
         <button id="control-step" disabled title="Verify your sensor to unlock lighting control">2<span>Lighting control</span></button>
       </nav>
     </div>
+    <details id="walkthrough" class="intro-film card">
+      <summary>Watch the design walkthrough <span>2 min 12 sec</span></summary>
+      <div class="film-body">
+        <div>
+          <video id="algae-video" controls playsinline preload="none" width="1440" height="960"
+            aria-label="Design an algae sensor and use it to control the lighting"
+            poster="/media/intros/algae-design-walkthrough.jpg" src="/media/intros/algae-design-walkthrough.mp4">
+            <track kind="captions" src="/media/intros/algae-design-walkthrough.en.vtt" srclang="en" label="English" default>
+            <a href="/media/intros/algae-design-walkthrough.mp4">Download the video</a>
+          </video>
+          <p id="video-status" role="status" hidden>Playback unavailable. <a href="/media/intros/algae-design-walkthrough.mp4" download>Download the video</a></p>
+        </div>
+        <div>
+          <nav id="algae-chapters" aria-labelledby="chapter-heading">
+            <h2 id="chapter-heading">Chapters</h2>
+            <ol></ol>
+          </nav>
+          <button id="close-walkthrough" type="button">Close video and return to lab</button>
+        </div>
+      </div>
+    </details>
     <noscript>Enable JavaScript to use the virtual panel and run experiments.</noscript>
     <p id="loading" role="status">Opening your lab notebook…</p>
     <div id="workbench" hidden>

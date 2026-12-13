@@ -30,6 +30,10 @@ const root = server ? "http://127.0.0.1:" + server.address().port : new URL(proc
 const page = await browser.newPage({viewport: {width: 1440, height: 900}, reducedMotion: "reduce"});
 page.setDefaultTimeout(12000);
 const errors = [];
+let requestedFilm = false;
+page.on("request", request => {
+  if (request.url().endsWith("/algae-design-walkthrough.mp4")) requestedFilm = true;
+});
 page.on("pageerror", error => errors.push(error.message));
 page.on("response", response => {
   if (response.url().startsWith(root + "/") && response.status() >= 400) {
@@ -48,6 +52,36 @@ async function assertFits() {
   });
   assert.deepEqual(clipped, [], "One or more controls are outside the viewport");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+}
+
+async function checkWalkthrough() {
+  await page.goto(root);
+  await page.locator('a[href="/reactors/algae#walkthrough"]').click();
+  await page.waitForURL(root + "/reactors/algae#walkthrough");
+  const video = field("algae-video");
+  await video.waitFor();
+  assert.ok(await video.evaluate(el => el.paused && el.controls && !el.autoplay && el.preload === "none"));
+  assert.equal(await video.locator('track[kind="captions"][srclang="en"][default]').count(), 1);
+  await video.press("Space");
+  await page.waitForFunction(() => {
+    const film = document.getElementById("algae-video");
+    return !film.paused && film.currentTime > 0.25 && film.videoWidth > 0;
+  });
+  await field("algae-chapters").locator("button").last().click();
+  await page.waitForFunction(() => {
+    const film = document.getElementById("algae-video");
+    const captions = film.querySelector('track[kind="captions"]').track;
+    return !film.seeking && film.currentTime >= 119 &&
+      Array.from(captions.activeCues ?? []).some(cue => cue.text.includes("first rule"));
+  });
+  await field("walkthrough").locator("summary").first().click();
+  await page.waitForFunction(() => document.getElementById("algae-video").paused);
+  assert.ok(await video.isHidden());
+  await field("walkthrough").locator("summary").first().click();
+  await field("close-walkthrough").click();
+  await page.waitForURL(root + "/reactors/algae");
+  assert.ok(await video.isHidden());
+  assert.ok(await field("workbench").isVisible());
 }
 
 async function checkAnswer(first, second) {
@@ -203,7 +237,11 @@ try {
   await page.locator('a[href="/reactors/algae"]').first().click();
   await page.waitForURL(root + "/reactors/algae");
   await field("workbench").waitFor();
-  assert.ok(await field("control-step").isDisabled());
+  assert.ok(!requestedFilm, "Opening the workbench downloaded the optional walkthrough");
+  assert.ok(await field("algae-video").isHidden());
+  await checkWalkthrough();
+  assert.ok(await field("control-step").isDisabled(), "Watching the film granted sensor credit");
+  console.log("PASS optional walkthrough link, playback, captioned chapter seek and pause on collapse");
   await assertFits();
   await checkWorkbench();
   await checkSensor(false);

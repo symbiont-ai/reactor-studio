@@ -1,0 +1,112 @@
+WEBVTT
+
+00:00:00.250 --> 00:00:03.450
+If less light reaches this detector, did the algae grow?
+
+00:00:03.830 --> 00:00:05.601
+Or did the lamp just get dimmer?
+
+00:00:06.450 --> 00:00:08.434
+Start with a 40 millimeter panel.
+
+00:00:08.814 --> 00:00:12.142
+Place the detector halfway up, opposite the LEDs.
+
+00:00:12.522 --> 00:00:14.911
+It measures how much light gets through the algae.
+
+00:00:15.770 --> 00:00:18.287
+At full brightness, take a baseline reading.
+
+00:00:18.667 --> 00:00:21.206
+Now reveal the independent dry-mass sample.
+
+00:00:21.586 --> 00:00:24.743
+Both readings agree at 0.4 grams per liter.
+
+00:00:25.610 --> 00:00:29.087
+Keep the same sample and turn the lamp down to 60%.
+
+00:00:29.467 --> 00:00:32.113
+I expect the biomass reading to stay the same.
+
+00:00:32.493 --> 00:00:35.906
+It doubles. But the sample still measures 0.4.
+
+00:00:36.770 --> 00:00:39.693
+Return to full brightness and try a denser sample.
+
+00:00:40.073 --> 00:00:43.251
+Once again, 36 units of light reach the detector.
+
+00:00:43.631 --> 00:00:46.063
+This time, the dry mass really did double.
+
+00:00:46.930 --> 00:00:48.722
+The dimmer lamp fooled our sensor.
+
+00:00:49.102 --> 00:00:51.897
+Either change can reduce the light that gets through.
+
+00:00:52.277 --> 00:00:54.389
+What else could we measure to tell them apart?
+
+00:00:55.250 --> 00:00:58.109
+The guide suggests measuring light on the way in, too.
+
+00:00:58.489 --> 00:01:01.411
+Fit that second detector and repeat the baseline.
+
+00:01:01.791 --> 00:01:04.159
+60 out of 100 units pass through.
+
+00:01:05.010 --> 00:01:08.722
+Dim the lamp again. Now 36 out of 60 units get through.
+
+00:01:09.102 --> 00:01:13.027
+That’s the same fraction. The estimate stays at 0.4.
+
+00:01:13.407 --> 00:01:17.098
+With the denser sample, it correctly rises to 0.8.
+
+00:01:17.930 --> 00:01:21.621
+We’ve checked both cases. Now the sensor can control the lamp.
+
+00:01:22.001 --> 00:01:25.243
+Can we keep it on for 12 hours with 60 watt-hours?
+
+00:01:26.090 --> 00:01:28.181
+Start at 35% brightness.
+
+00:01:28.561 --> 00:01:33.723
+When the sensor reaches 0.55 grams per liter, switch to 60%.
+
+00:01:34.103 --> 00:01:37.239
+I predict we’ll have enough energy for all 12 hours.
+
+00:01:38.090 --> 00:01:42.101
+Watch the replay. At hour five, the estimate crosses our threshold.
+
+00:01:42.481 --> 00:01:44.934
+The controller acts on that reading at hour six.
+
+00:01:45.314 --> 00:01:49.261
+The lamp stays on for the full run, using 57 watt-hours.
+
+00:01:50.130 --> 00:01:52.925
+Now change just the higher setting to 90%.
+
+00:01:53.305 --> 00:01:55.225
+Will the lamp still last 12 hours?
+
+00:01:55.605 --> 00:01:59.274
+It runs out of energy after about 10 hours and 20 minutes.
+
+00:02:00.130 --> 00:02:05.015
+I’d choose the first rule. It kept the lights on longer and finished with more biomass.
+
+00:02:05.395 --> 00:02:07.251
+That supports my first prediction.
+
+00:02:07.631 --> 00:02:10.767
+What would you change to use the remaining 3 watt-hours?

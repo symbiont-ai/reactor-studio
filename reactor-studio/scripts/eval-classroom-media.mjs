@@ -4,8 +4,18 @@ import {teaserAssets} from "../server/water-teaser-assets.mjs";
 
 // Read-only transport check, safe to run against an active classroom.
 const origin = new URL(process.argv[2] ?? "http://127.0.0.1:4198").origin;
+for (const [extension, type] of [["jpg", "image/jpeg"], ["en.vtt", "text/vtt"]]) {
+  const path = "media/intros/algae-design-walkthrough." + extension;
+  const response = await fetch(origin + "/" + path);
+  assert.equal(response.status, 200, path);
+  assert.equal(response.headers.get("content-type")?.split(";")[0], type);
+  const file = await readFile(new URL("../public/" + path, import.meta.url));
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()), file);
+  console.log("PASS walkthrough content type and original bytes:", path);
+}
 for (const [path, mime] of [
   ["media/teaser/reactor-studio-teaser.mp4", "video/mp4"],
+  ["media/intros/algae-design-walkthrough.mp4", "video/mp4"],
   ["media/intros/distek-intro.mp4", "video/mp4"], ["media/intros/cytiva-intro.mp4", "video/mp4"],
   ["media/intros/cytiva-questions.mp3", "audio/mpeg"], ["water-distek-intro.mp3", "audio/mpeg"]
 ]) {

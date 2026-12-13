@@ -22,6 +22,7 @@ const files = [
   'public/water-manufacturing-intro.js',
   'public/water-intro-check.js', 'public/water-lesson-notebook.js',
   'public/media/intros/distek-questions.mp3', 'public/media/intros/cytiva-questions.mp3',
+  ...['mp4','jpg','en.vtt'].map(ext => 'public/media/intros/algae-design-walkthrough.' + ext),
   ...['distek','cytiva'].flatMap(device => ['mp4','jpg','vtt','json'].map(ext => 'public/media/intros/' + device + '-intro.' + ext)),
   'public/water-manufacturing-guide.js', 'public/water-distek-cues.js', 'public/water-cytiva-cues.js',
   'public/water-lessons.css', 'public/water-lessons.js',

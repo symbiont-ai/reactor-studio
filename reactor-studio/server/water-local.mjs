@@ -20,7 +20,7 @@ const AUDIO_FILES = new Set([
   ...Object.keys(distekCues).map(key => "water-distek-" + key + ".mp3"),
   ...Object.keys(cytivaCues).map(key => "water-cytiva-" + key + ".mp3")
 ]);
-const INTRO_ASSET = /^media\/intros\/(?:distek|cytiva)-intro\.(?:mp4|jpg|vtt|json)$/;
+const INTRO_ASSET = /^media\/intros\/(?:(?:distek|cytiva)-intro\.(?:mp4|jpg|vtt|json)|algae-design-walkthrough\.(?:mp4|jpg|en\.vtt))$/;
 const MIMES={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".mjs":"text/javascript; charset=utf-8",
   ".svg":"image/svg+xml",".png":"image/png",".jpg":"image/jpeg",".webp":"image/webp",".woff2":"font/woff2",
   ".mp3":"audio/mpeg",".mp4":"video/mp4",".vtt":"text/vtt; charset=utf-8",".json":"application/json; charset=utf-8"};

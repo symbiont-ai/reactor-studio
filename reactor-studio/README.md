@@ -53,6 +53,8 @@ For the Cytiva final investigation, set a collection target and predict which st
 
 ## Design an algae sensor and control the lights
 
+[Watch the narrated design walkthrough](https://reactor-studio.ilknur-icke.workers.dev/reactors/algae#walkthrough) or start the lab on your own. The optional video runs for 2 minutes 12 seconds and includes English captions and 13 chapters. You can return to any chapter without changing your notebook.
+
 Open the [algae photobioreactor](http://127.0.0.1:4176/reactors/algae) as a guest or signed-in student. Use Blocks or Code to set the panel depth and detector height. Record a baseline, then predict the effect of dimming the LEDs and changing the algae sample separately. Check the sensor against each independent dry-mass measurement. Explain the discrepancy to unlock a second detector, then repeat the tests to verify the new design.
 
 Lighting control uses the verified sensor’s previous estimate to set the next hour of light. Compare two rules under a 60 Wh budget, including at least one run in which the sensor actually switches the lamp. Replay any recorded run to inspect individual decisions. Choose a rule that provides light for all 12 hours and compare final biomass with your alternative. A prediction that the data overturn can earn full credit. Progress is stored in this browser separately for each account, guest session identity, panel depth and detector position.

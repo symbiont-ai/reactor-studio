@@ -12,10 +12,11 @@ const trials = {
 };
 const trialIds = Object.keys(trials);
 const directions = { higher: 'more', same: 'the same', lower: 'less' };
+let state, sheet, run, timer;
+setupWalkthrough();
 const notebook = await openLessonNotebook('algae', { restoreRun: true });
 const key = 'panel-v1';
 const scene = createAlgaeScene($('panel'));
-let state, sheet, run, timer;
 let hintIndex = 0;
 
 function load() {
@@ -390,6 +391,7 @@ function replay() {
     stopReplay();
     return;
   }
+  $('algae-video').pause();
   let hour = Number($('hour').value);
   if (hour === HOURS) hour = 0;
   selectHour(hour);
@@ -601,6 +603,75 @@ function chooseTest(id) {
   showTests();
   showHistory();
   guide();
+}
+
+function setupWalkthrough() {
+  const panel = $('walkthrough');
+  const video = $('algae-video');
+  const list = $('algae-chapters').querySelector('ol');
+  const chapters = [
+    [0, 'Design a sensor for an algae photobioreactor'],
+    [6.2, 'Choose the light path'],
+    [15.52, 'Check the first reading'],
+    [25.36, 'Dim the lamp with the same sample'],
+    [36.52, 'Change only the sample'],
+    [46.68, 'Explain the mismatch'],
+    [55, 'Add a second detector'],
+    [64.76, 'Test the new design'],
+    [77.68, 'Connect the verified sensor to the LEDs'],
+    [85.84, 'Program a lighting rule'],
+    [97.84, 'See what triggered the switch'],
+    [109.88, 'Change one setting and compare'],
+    [119.88, 'Choose a rule using both runs']
+  ];
+  const buttons = chapters.map(([start, title]) => {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    const time = document.createElement('time');
+    time.dateTime = 'PT' + start + 'S';
+    time.textContent = Math.floor(start / 60) + ':' + String(Math.floor(start % 60)).padStart(2, '0');
+    button.type = 'button';
+    button.append(time, title);
+    button.onclick = () => {
+      video.currentTime = start;
+      video.play().catch(error => {
+        if (error.name !== 'AbortError') show('video-status', true);
+      });
+      video.scrollIntoView({ block: 'nearest' });
+    };
+    item.append(button);
+    list.append(item);
+    return button;
+  });
+  let current;
+  video.addEventListener('timeupdate', () => {
+    const index = chapters.findLastIndex(([start]) => start <= video.currentTime);
+    if (current === buttons[index]) return;
+    current?.removeAttribute('aria-current');
+    current = buttons[index];
+    current?.setAttribute('aria-current', 'true');
+  });
+  video.addEventListener('play', stopReplay);
+  video.addEventListener('playing', () => show('video-status', false));
+  video.addEventListener('error', () => show('video-status', true));
+  $('close-walkthrough').onclick = () => {
+    panel.open = false;
+    panel.querySelector('summary').focus({ preventScroll: true });
+    $('main').scrollIntoView();
+  };
+  panel.addEventListener('toggle', () => {
+    if (panel.open) return;
+    video.pause();
+    if (location.hash === '#walkthrough') history.replaceState(history.state, '', location.pathname + location.search);
+  });
+  function openLinkedFilm() {
+    if (location.hash !== '#walkthrough') return;
+    panel.open = true;
+    panel.scrollIntoView();
+  }
+  window.addEventListener('hashchange', openLinkedFilm);
+  window.addEventListener('pagehide', () => video.pause());
+  openLinkedFilm();
 }
 
 for (const id of trialIds) {

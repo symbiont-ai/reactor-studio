@@ -13,6 +13,30 @@ h3 { margin: 0; font-size: 1.05rem; }
 }
 .lab-head { margin: 4px 0 22px; flex-wrap: wrap; }
 #objective { color: var(--muted); margin-top: .55rem; font-size: 1.02rem; }
+#walkthrough { scroll-margin-top: 12px; }
+#walkthrough summary span { margin-left: .7em; font-size: .85rem; font-weight: 500; color: var(--muted); white-space: nowrap; }
+#algae-video { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; background: #192c25; border-radius: 8px; }
+#algae-video:focus-visible { outline: 3px solid #278877; outline-offset: 3px; }
+#algae-chapters ol { list-style: none; margin: 7px 0 0; padding: 0; }
+#algae-chapters button {
+  display: flex;
+  align-items: baseline;
+  gap: .9em;
+  width: 100%;
+  border-radius: 6px;
+  padding: 6px 9px;
+  text-align: left;
+  color: var(--pine);
+  font-size: .91rem;
+}
+#algae-chapters time { min-width: 4ch; font-size: .84rem; font-variant-numeric: tabular-nums; }
+#algae-chapters button:hover { background: #eef1ea; }
+#algae-chapters [aria-current=true] { background: #dfecdf; font-weight: 650; }
+#close-walkthrough { min-height: 44px; padding: 0 9px; color: var(--pine); font-size: .92rem; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 700px) {
+  #walkthrough summary span { display: block; margin: 2px 0 0 1.15em; }
+  #algae-chapters button { min-height: 44px; padding-block: 10px; }
+}
 .steps, .switch {
   gap: 3px;
   border-radius: 10px;
